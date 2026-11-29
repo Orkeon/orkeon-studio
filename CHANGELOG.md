@@ -4,13 +4,15 @@ All notable changes to Orkeon Studio are recorded here. Breaking changes come fi
 
 ## Unreleased
 
-Built against Orkeon `main` at `f1fe70919` (untagged), from packs of that commit in `dev-feed/`.
+Built against Orkeon `main` at `f4778e090` (untagged), from packs of that commit in `dev-feed/`.
 
 ### Changed
 
 - **The `firefox` tool is now `browser`** (Orkeon [#440](https://github.com/Orkeon/orkeon/issues/440)): the catalogue shows `browser`, in the Web family, with its expert setting; `firefox`, its deprecated name that Orkeon still registers, stays a known tool (a `.png` writer for the deliverable check) but is no longer listed.
 - **`chat_attach` joins the catalogue** (Orkeon [#485](https://github.com/Orkeon/orkeon/issues/485)) under Collaboration, said to work only in a conversation of `orkeon-host`: every run of a YAML team registers it, but a team Studio launches cannot use it, and the forge does not offer it.
 - **A cached system prompt or tool list now caches the conversation too** (Orkeon [#490](https://github.com/Orkeon/orkeon/issues/490)): with `Llm:Cache:SystemPrompt` or `Cache:Tools` set and `Cache:Conversation` left out, the run also caches the conversation of a tool loop on Anthropic, so the share of prompt tokens the cache serves, in the cache chip of the status bar, grows; `"Conversation": false` keeps the former behaviour. Studio writes no cache key.
+- **A `shell_command` read outside the team's folders is no longer a mere read** (Orkeon [#497](https://github.com/Orkeon/orkeon/issues/497)): a read-only command counts as a read only when the shell is confined or every path it names lies in a folder the team may read; `~`, a drive or a climb out of the folders make it an execution, and so does every `git` call when the shell is not confined. A team under `permissionMode: plan` or `dontAsk` that read such a path without a question is now refused or asked.
+- **A long run on Anthropic with thinking no longer fails after a compaction or a pruning** (Orkeon [#498](https://github.com/Orkeon/orkeon/issues/498)): the run drops the signed thinking a rewritten conversation invalidates, and resends a refused call once without it, with one warning in the journal.
 
 ### Added
 
