@@ -4,7 +4,9 @@ All notable changes to Orkeon Studio are recorded here. Breaking changes come fi
 
 ## Unreleased
 
-Built against Orkeon `main` at `f4778e090` (untagged), from packs of that commit in `dev-feed/`.
+## [1.5.0] - 2026-12-01
+
+This release takes the number of the Orkeon release it is built on. Built on Orkeon [`1.5.0`](https://github.com/Orkeon/orkeon/releases/tag/v1.5.0): `OrkeonVersion` moves from `1.4.0` to `1.5.0`, CI clones the tag `v1.5.0` for the drift tests, and the temporary `dev-feed/` of untagged packs is gone. That release carries the `browser` tool, Microsoft Teams accounts, conversation caching, `shell_command` reads kept inside the mounts and `human_input` forms; its own breaking changes are listed in [its changelog](https://github.com/Orkeon/orkeon/blob/main/CHANGELOG.md).
 
 ### Changed
 

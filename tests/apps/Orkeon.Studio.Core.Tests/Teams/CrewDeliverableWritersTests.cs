@@ -600,7 +600,16 @@ public sealed class CrewDeliverableWritersTests : IDisposable
 
         var validate = File.ReadAllText(Path.Combine(
             OrkeonSources.Root(), "src/hosting/Orkeon.Hosting/RunnerExecution.Diagnostics.cs"));
-        Assert.True(validate.Contains("$\"WARNING: {finding.Message}\"", StringComparison.Ordinal),
+        // Since Orkeon 1.5.0 the findings go through WriteWarningsAsync, which prints each as a WARNING: line.
+        var printsInline = validate.Contains("$\"WARNING: {finding.Message}\"", StringComparison.Ordinal);
+        var printsThroughHelper =
+            Regex.IsMatch(
+                validate,
+                @"WriteWarningsAsync\([^;]*findings\.Select\(f => f\.Message\)\)",
+                RegexOptions.None,
+                TimeSpan.FromSeconds(5))
+            && validate.Contains("$\"WARNING: {message}\"", StringComparison.Ordinal);
+        Assert.True(printsInline || printsThroughHelper,
             "orkeon run --validate no longer prints the findings as WARNING: lines." + WayOut);
     }
 
