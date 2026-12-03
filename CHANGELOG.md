@@ -4,6 +4,12 @@ All notable changes to Orkeon Studio are recorded here. Breaking changes come fi
 
 ## Unreleased
 
+Built against Orkeon `main` at `3118183f6` (untagged), from packs of that commit in `dev-feed/`.
+
+### Changed
+
+- **The forge is now a library on the engine's side** (Orkeon [#526](https://github.com/Orkeon/orkeon/issues/526)): Orkeon moves the forge and the use-case gallery out of the `orkeon` tool into `Orkeon.Forge`. `orkeon forge`, `orkeon usecases` and their `--events` stream are unchanged byte for byte, so nothing changes for Studio's users; the drift tests read the forge's sources at their new place, and the forge's event kinds Studio reads are now the engine's own constants (`Orkeon.Constants.Protocol.ForgeEventKinds`), a kind the engine adds failing a test until Studio declares it.
+
 ## [1.5.0] - 2026-12-01
 
 This release takes the number of the Orkeon release it is built on. Built on Orkeon [`1.5.0`](https://github.com/Orkeon/orkeon/releases/tag/v1.5.0): `OrkeonVersion` moves from `1.4.0` to `1.5.0`, CI clones the tag `v1.5.0` for the drift tests, and the temporary `dev-feed/` of untagged packs is gone. That release carries the `browser` tool, Microsoft Teams accounts, conversation caching, `shell_command` reads kept inside the mounts and `human_input` forms; its own breaking changes are listed in [its changelog](https://github.com/Orkeon/orkeon/blob/main/CHANGELOG.md).

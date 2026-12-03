@@ -372,11 +372,13 @@ public sealed partial class ForgeSystemOneTests
     [GeneratedRegex(@"[{,]\s*passes\s*=", RegexOptions.CultureInvariant)]
     private static partial Regex PassesMemberPattern();
 
-    /// <summary>A file of the forge command, off the Orkeon checkout, comments stripped.</summary>
+    /// <summary>A file of the forge (Orkeon.Forge, else the tool's forge verb), off the Orkeon checkout, comments stripped.</summary>
     private static string ForgeSource(string file)
     {
-        var path = Path.Combine(
-            Orkeon.Studio.Tests.Shared.OrkeonSources.Root(), "src", "scripting", "Orkeon.Scripting.Cli", "Commands", "Forge", file);
+        var scripting = Path.Combine(Orkeon.Studio.Tests.Shared.OrkeonSources.Root(), "src", "scripting");
+        var path = Path.Combine(scripting, "Orkeon.Forge", file);
+        if (!File.Exists(path))
+            path = Path.Combine(scripting, "Orkeon.Scripting.Cli", "Commands", "Forge", file);
         Assert.True(File.Exists(path), $"{file} is no longer in the Orkeon checkout.");
         return LineCommentPattern().Replace(BlockCommentPattern().Replace(File.ReadAllText(path), ""), "");
     }
@@ -499,7 +501,7 @@ public sealed partial class ForgeSystemOneTests
 
     /// <summary>
     /// The engine's <c>FORGE-DECISION-UNAVAILABLE</c> message for a <c>required</c> crew with the circuit off
-    /// for <c>no-key</c> (<c>ForgeCommand.UnavailableDecisionMessage</c> over <c>DecisionCircuit.OffReason</c>):
+    /// for <c>no-key</c> (<c>ForgeWorkshop.UnavailableDecisionMessage</c> over <c>DecisionCircuit.OffReason</c>):
     /// the off reason already ends with the detail. The method is internal to the CLI, which no package
     /// carries: <see cref="The_engines_unavailable_message_ends_its_off_reason_with_the_detail"/> pins its parts.
     /// </summary>
@@ -542,13 +544,13 @@ public sealed partial class ForgeSystemOneTests
 
     /// <summary>
     /// The sentence the tests above feed is the engine's: the refusal joins the off reason and its remedy
-    /// (<c>ForgeCommand.UnavailableDecisionMessage</c>), the off reason of <c>no-key</c> ends with the
+    /// (<c>ForgeWorkshop.UnavailableDecisionMessage</c>), the off reason of <c>no-key</c> ends with the
     /// detail (<c>DecisionCircuit.OffReason</c>), and the error carries that same detail.
     /// </summary>
     [Fact]
     public void The_engines_unavailable_message_ends_its_off_reason_with_the_detail()
     {
-        var command = ForgeSource("ForgeCommand.cs");
+        var command = ForgeSource("ForgeWorkshop.Compose.cs");
         Assert.Contains("$\"The crew's decision mode is 'required' and {hostCircuit.OffReason}: \"", command, StringComparison.Ordinal);
         Assert.Contains("\"give the decision provider its key before its trial.\"", command, StringComparison.Ordinal);
         Assert.Matches(@"ErrorWithCause\([^;]*hostCircuit\.Detail\)", command);
@@ -573,7 +575,7 @@ public sealed partial class ForgeSystemOneTests
             $"public const string SettingsRefused = \"{ForgeErrorCodes.SettingsRefused}\";",
             ForgeSource("ForgeBlueprintCompiler.cs"),
             StringComparison.Ordinal);
-        Assert.Matches(@"events\.Error\(ForgeErrorCodes\.SettingsRefused,[^;]*recoverable: resumed", ForgeSource("ForgeCommand.cs"));
+        Assert.Matches(@"events\.Error\(ForgeErrorCodes\.SettingsRefused,[^;]*recoverable: resumed", ForgeSource("ForgeWorkshop.Compose.cs"));
         Assert.Contains("SettingsRefusedCode = ForgeErrorCodes.SettingsRefused;", ForgeSource("ForgeRephrase.cs"), StringComparison.Ordinal);
     }
 

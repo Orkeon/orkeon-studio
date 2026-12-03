@@ -27,7 +27,7 @@ public sealed partial class RunEventFieldDriftTests
 {
     private const string RunObserver = "src/hosting/Orkeon.Hosting/Runs/RunEventObserver.cs";
     private const string RunContext = "src/scripting/Orkeon.Scripting.Cli/Commands/Run/ObservedRunContext.cs";
-    private const string ForgeStages = "src/scripting/Orkeon.Scripting.Cli/Commands/Forge/ForgeRunStages.cs";
+    private const string ForgeStages = "src/scripting/Orkeon.Forge/ForgeRunStages.cs";
     private const string RouteObserver = "src/hosting/Orkeon.Hosting/Runs/RunEventsRouteObserver.cs";
     private const string SkillsObserver = "src/hosting/Orkeon.Hosting/Runs/RunEventsSkillsObserver.cs";
     private const string CompactionObserver = "src/hosting/Orkeon.Hosting/Runs/RunEventsCompactionObserver.cs";

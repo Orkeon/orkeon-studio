@@ -24,6 +24,7 @@ public sealed partial class FolderSlugDriftTests
     private static readonly string[] ScannedProjects =
     [
         "src/scripting/Orkeon.Scripting.Cli",
+        "src/scripting/Orkeon.Forge",
         "src/apps/Orkeon.Studio.Core",
         "src/apps/Orkeon.Studio.Wpf",
         "src/apps/Orkeon.Studio.Config",
@@ -38,7 +39,7 @@ public sealed partial class FolderSlugDriftTests
     /// </summary>
     private static readonly Dictionary<string, string> AccentFoldingExemptions = new(StringComparer.Ordinal)
     {
-        ["src/scripting/Orkeon.Scripting.Cli/Commands/UseCases/UseCaseText.cs"] =
+        ["src/scripting/Orkeon.Forge/UseCases/UseCaseText.cs"] =
             "STUDIO-38: the search normalization folds a query and a use-case sheet alike (FormKD) "
             + "so BM25 matches 'resume' with 'résumé'; it produces terms, never a folder name.",
     };

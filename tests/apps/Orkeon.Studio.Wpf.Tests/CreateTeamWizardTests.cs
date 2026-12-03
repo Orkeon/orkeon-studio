@@ -3128,7 +3128,7 @@ public partial class CreateTeamWizardTests
             Assert.Empty(shell.Teams.Teams);
 
             // The adoption: the engine writes the session Promoted before it says `promoted`
-            // (ForgeCommand.PromoteAsync), and Studio re-reads the catalogs on the event.
+            // (ForgeWorkshop.PromoteAsync), and Studio re-reads the catalogs on the event.
             wizard.TeamName = "Ma veille";
             forge.WhileRunning = () => WriteEngineSession(sessionDir, "Promoted", promotedTo: promoted);
             forge.OutputToEmit.Clear();
