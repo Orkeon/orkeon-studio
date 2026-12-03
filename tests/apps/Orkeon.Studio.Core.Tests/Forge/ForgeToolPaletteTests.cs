@@ -155,7 +155,7 @@ public sealed partial class ForgeToolPaletteTests
             ForgeToolPalette.OutsideTheForgeHost.Order(StringComparer.Ordinal));
     }
 
-    /// <summary>The member that starts with <paramref name="signature"/>, up to its closing brace at four spaces.</summary>
+    /// <summary>The text of <paramref name="source"/> from <paramref name="start"/> up to <paramref name="end"/>: an expression-bodied member and the next.</summary>
     private static string Between(string source, string start, string end)
     {
         var from = source.IndexOf(start, StringComparison.Ordinal);
@@ -165,6 +165,7 @@ public sealed partial class ForgeToolPaletteTests
         return source[from..to];
     }
 
+    /// <summary>The member that starts with <paramref name="signature"/>, up to its closing brace at four spaces.</summary>
     private static string Member(string source, string signature)
     {
         var start = source.IndexOf(signature, StringComparison.Ordinal);

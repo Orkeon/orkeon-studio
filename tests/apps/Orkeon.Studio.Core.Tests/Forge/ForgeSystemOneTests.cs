@@ -376,9 +376,11 @@ public sealed partial class ForgeSystemOneTests
     private static string ForgeSource(string file)
     {
         var scripting = Path.Combine(Orkeon.Studio.Tests.Shared.OrkeonSources.Root(), "src", "scripting");
-        var path = Path.Combine(scripting, "Orkeon.Forge", file);
-        if (!File.Exists(path))
-            path = Path.Combine(scripting, "Orkeon.Scripting.Cli", "Commands", "Forge", file);
+        var library = Path.Combine(scripting, "Orkeon.Forge", file);
+        var verb = Path.Combine(scripting, "Orkeon.Scripting.Cli", "Commands", "Forge", file);
+        // A name in both would make the pick silent: the test must say which one it reads.
+        Assert.False(File.Exists(library) && File.Exists(verb), $"{file} is in both Orkeon.Forge and the CLI's forge verb.");
+        var path = File.Exists(library) ? library : verb;
         Assert.True(File.Exists(path), $"{file} is no longer in the Orkeon checkout.");
         return LineCommentPattern().Replace(BlockCommentPattern().Replace(File.ReadAllText(path), ""), "");
     }
@@ -502,8 +504,8 @@ public sealed partial class ForgeSystemOneTests
     /// <summary>
     /// The engine's <c>FORGE-DECISION-UNAVAILABLE</c> message for a <c>required</c> crew with the circuit off
     /// for <c>no-key</c> (<c>ForgeWorkshop.UnavailableDecisionMessage</c> over <c>DecisionCircuit.OffReason</c>):
-    /// the off reason already ends with the detail. The method is internal to the CLI, which no package
-    /// carries: <see cref="The_engines_unavailable_message_ends_its_off_reason_with_the_detail"/> pins its parts.
+    /// the off reason already ends with the detail. The method is internal to Orkeon.Forge, which Studio
+    /// does not reference: <see cref="The_engines_unavailable_message_ends_its_off_reason_with_the_detail"/> pins its parts.
     /// </summary>
     private const string NoKeyUnavailableMessage =
         "The crew's decision mode is 'required' and the decision circuit is off: " + NoKeyDetail

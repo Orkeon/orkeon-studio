@@ -8,7 +8,7 @@ Built against Orkeon `main` at `3118183f6` (untagged), from packs of that commit
 
 ### Changed
 
-- **The forge is now a library on the engine's side** (Orkeon [#526](https://github.com/Orkeon/orkeon/issues/526)): Orkeon moves the forge and the use-case gallery out of the `orkeon` tool into `Orkeon.Forge`. `orkeon forge`, `orkeon usecases` and their `--events` stream are unchanged byte for byte, so nothing changes for Studio's users; the drift tests read the forge's sources at their new place, and the forge's event kinds Studio reads are now the engine's own constants (`Orkeon.Constants.Protocol.ForgeEventKinds`), a kind the engine adds failing a test until Studio declares it.
+- **The forge is now a library on the engine's side** (Orkeon [#526](https://github.com/Orkeon/orkeon/issues/526)): Orkeon moves the forge and the use-case gallery out of the `orkeon` tool into `Orkeon.Forge`. `orkeon forge`, `orkeon usecases` and their `--events` stream keep their options, events and codes, so Studio reads them as before; but the forge's files now go through Orkeon's virtual file system, so on Windows a team folder, a workspace or a read folder reached through a junction or link to another drive is refused (the « create a team » step then shows the engine's sentence), and a settings file copied into a promoted team no longer keeps its owner-only permissions on Linux: both are reported to Orkeon. The drift tests read the forge's sources at their new place, and the forge's event kinds Studio reads are now the engine's own constants (`Orkeon.Constants.Protocol.ForgeEventKinds`), a kind the engine adds failing a test until Studio declares it.
 
 ## [1.5.0] - 2026-12-01
 
