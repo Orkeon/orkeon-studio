@@ -1,0 +1,68 @@
+# Documentation site on GitHub Pages: https://orkeon.github.io/orkeon-studio/
+#
+# Jekyll (the GitHub Pages build) renders the Markdown as it is: the root pages
+# (README, CONTRIBUTING, CHANGELOG, ...) and docs/, keeping the repository layout so the
+# relative links between them hold (jekyll-relative-links turns .md links into .html).
+# README.md is the home page; docs/INDEX.md is also served as docs/ (and fr/ likewise).
+# CLAUDE.md is not published. Pull requests build the site without deploying it.
+name: Docs
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'docs/**', '*.md', '.github/workflows/docs.yml' ]
+  pull_request:
+    branches: [ main ]
+    paths: [ 'docs/**', '*.md', '.github/workflows/docs.yml' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Stage the published pages
+        run: |
+          mkdir site
+          for f in *.md; do
+            [ "$f" = CLAUDE.md ] || cp "$f" site/
+          done
+          cp -r docs site/docs
+          cp site/docs/INDEX.md site/docs/index.md
+          cp site/docs/fr/INDEX.md site/docs/fr/index.md
+          printf '%s\n' \
+            'title: Orkeon Studio' \
+            'description: Graphical and terminal front-ends over the orkeon CLI' \
+            'relative_links:' \
+            '  enabled: true' > site/_config.yml
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        if: github.event_name != 'pull_request'
+      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./site
+          destination: ./_site
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.event_name != 'pull_request'
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
