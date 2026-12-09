@@ -111,7 +111,10 @@ public static class ForgeEventKinds
     /// </summary>
     public const string Warning = Orkeon.Constants.Protocol.ForgeEventKinds.Warning;
 
-    /// <summary>Closing event; mirrors the process exit code.</summary>
+    /// <summary>
+    /// Closing event of a cycle, a resume, a promotion and a reopen; mirrors the process exit code.
+    /// Schedule, rename and rephrase open no session and emit none.
+    /// </summary>
     public const string SessionFinished = Orkeon.Constants.Protocol.ForgeEventKinds.SessionFinished;
 
     /// <summary>
@@ -142,7 +145,8 @@ public static class ForgeEventKinds
     /// <summary>
     /// An anomaly: <c>code</c>, <c>message</c>, <c>recoverable</c> and, for a schedule verb the
     /// operating system refused, the <c>command</c> a person can run instead. A fatal one is the last
-    /// thing the engine says before <c>session.finished</c>. A recoverable one says the session can go
+    /// thing the engine says before <c>session.finished</c>, or the last of all for a verb that opens no
+    /// session. A recoverable one says the session can go
     /// on, not that this run of the engine does: after an invalid edit the engine asks again, after a
     /// spent budget it stops, and only <c>session.finished</c> tells the two apart.
     /// </summary>

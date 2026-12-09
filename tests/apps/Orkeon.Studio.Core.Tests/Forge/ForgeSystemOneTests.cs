@@ -280,13 +280,15 @@ public sealed partial class ForgeSystemOneTests
     }
 
     /// <summary>
-    /// The options, the event kind and the severity above are the forge's own spelling, which Studio
-    /// cannot reference: each is read off the engine's source, where a rename would otherwise pass unseen.
+    /// The options and the severity above are the forge's own spelling, which Studio cannot reference:
+    /// each is read off the engine's source, where a rename would otherwise pass unseen. The
+    /// <c>systemone.answered</c> kind is the engine's constant, which Studio aliases: its row checks that
+    /// System One still emits it, where the session reads its calls.
     /// </summary>
     [Theory]
     [InlineData("ForgeCommand.cs", "\"--crew-decision\"")]
     [InlineData("ForgeCommand.cs", "\"--no-decision\"")]
-    [InlineData("ForgeSystemOne.cs", "\"systemone.answered\"")]
+    [InlineData("ForgeSystemOne.cs", "Emit(ForgeEventKinds.SystemOneAnswered,")]
     [InlineData("ForgeRunStages.cs", "Severity = \"info\"")]
     public void What_Studio_reads_of_the_forge_is_spelt_as_the_forge_writes_it(string file, string spelling) =>
         Assert.Contains(spelling, ForgeSource(file), StringComparison.Ordinal);
@@ -385,11 +387,19 @@ public sealed partial class ForgeSystemOneTests
         return LineCommentPattern().Replace(BlockCommentPattern().Replace(File.ReadAllText(path), ""), "");
     }
 
-    /// <summary>The anonymous payload of every <c>Emit("kind", new { … })</c> of <paramref name="source"/>.</summary>
+    /// <summary>
+    /// The anonymous payload of every <c>Emit(kind, new { … })</c> of <paramref name="source"/>, the kind
+    /// written as its literal or as the engine's constant (<c>ForgeEventKinds.TaskCompleted</c>, Orkeon #530).
+    /// </summary>
     private static List<string> PayloadsOf(string source, string kind)
     {
+        var constant = typeof(Orkeon.Constants.Protocol.ForgeEventKinds)
+            .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+            .Single(field => field.IsLiteral && Equals(field.GetRawConstantValue(), kind))
+            .Name;
+        var spelling = @"(?:""" + Regex.Escape(kind) + @"""|ForgeEventKinds\." + constant + @"\b)";
         var payloads = new List<string>();
-        foreach (Match call in Regex.Matches(source, @"\bEmit\(\s*""" + Regex.Escape(kind) + @"""\s*,", RegexOptions.CultureInvariant))
+        foreach (Match call in Regex.Matches(source, @"\bEmit\(\s*" + spelling + @"\s*,", RegexOptions.CultureInvariant))
         {
             var end = source.IndexOf(';', call.Index);
             payloads.AddRange(BlockFrom(end < 0 ? source[call.Index..] : source[call.Index..end], call.Length));
@@ -567,16 +577,13 @@ public sealed partial class ForgeSystemOneTests
     }
 
     /// <summary>
-    /// The settings refusal's code (Orkeon #473, #475) is the engine's literal, and both the cycle and the
+    /// The settings refusal's code (Orkeon #473, #475) is the engine's constant, and both the cycle and the
     /// rephrase write it: the wizard sends that refusal to the settings, recoverable or not.
     /// </summary>
     [Fact]
     public void The_settings_refusal_code_is_the_engines()
     {
-        Assert.Contains(
-            $"public const string SettingsRefused = \"{ForgeErrorCodes.SettingsRefused}\";",
-            ForgeSource("ForgeBlueprintCompiler.cs"),
-            StringComparison.Ordinal);
+        Assert.Equal("FORGE-SETTINGS-REFUSED", Orkeon.Studio.Core.Forge.ForgeErrorCodes.SettingsRefused);
         Assert.Matches(@"events\.Error\(ForgeErrorCodes\.SettingsRefused,[^;]*recoverable: resumed", ForgeSource("ForgeWorkshop.Compose.cs"));
         Assert.Contains("SettingsRefusedCode = ForgeErrorCodes.SettingsRefused;", ForgeSource("ForgeRephrase.cs"), StringComparison.Ordinal);
     }

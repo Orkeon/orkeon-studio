@@ -96,10 +96,10 @@ public sealed partial class RunEventFieldDriftTests
         { PruneObserver, "RunEventKinds.AgentPruned", "freedTokens", RunProgress, "private bool ApplyAgentPruned(" },
         { RunContext, "RunEventKinds.RunFinished", "cappedTasks", RunProgress, RunFinishedReader },
         { RunContext, "RunEventKinds.RunFinished", "missingDeliverables", RunProgress, RunFinishedReader },
-        { ForgeStages, "\"task.completed\"", "taskId", ForgeSession, ForgeTaskCompletedReader },
-        { ForgeStages, "\"task.completed\"", "success", ForgeSession, ForgeTaskCompletedReader },
-        { ForgeStages, "\"task.completed\"", "endedOnIterationCap", ForgeSession, ForgeTaskCompletedReader },
-        { ForgeStages, "\"task.completed\"", "deliverableMissing", ForgeSession, ForgeTaskCompletedReader },
+        { ForgeStages, "ForgeEventKinds.TaskCompleted", "taskId", ForgeSession, ForgeTaskCompletedReader },
+        { ForgeStages, "ForgeEventKinds.TaskCompleted", "success", ForgeSession, ForgeTaskCompletedReader },
+        { ForgeStages, "ForgeEventKinds.TaskCompleted", "endedOnIterationCap", ForgeSession, ForgeTaskCompletedReader },
+        { ForgeStages, "ForgeEventKinds.TaskCompleted", "deliverableMissing", ForgeSession, ForgeTaskCompletedReader },
     };
 
     private const string RunTaskCompletedReader = "private bool ApplyTaskCompleted(";
