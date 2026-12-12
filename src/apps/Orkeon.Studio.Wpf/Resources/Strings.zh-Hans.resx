@@ -1903,13 +1903,13 @@
   <data name="Studio.Settings.ToolOnlyInAConversation" xml:space="preserve"><value>每次运行 YAML 团队都会注册，但只有在 orkeon-host 的对话（Discord、Microsoft Teams）中调用才有效：Studio 启动的团队持有它也无用</value></data>
   <data name="Studio.Settings.TabBrowserHeadless" xml:space="preserve"><value>{0}，无窗口</value></data>
   <data name="Studio.Settings.BrowserTitle" xml:space="preserve"><value>浏览器</value></data>
-  <data name="Studio.Settings.BrowserIntro" xml:space="preserve"><value>browser 工具所驱动的浏览器。它必须安装在运行团队的机器上：Studio 不附带浏览器。Chrome、Edge 和 Brave 无需驱动；Safari 仅在 macOS 上运行，需先执行 sudo safaridriver --enable，且始终带窗口。Obscura 为实验性引擎：需自行安装（0.2.9 或更高版本，带渲染的归档）；它从不显示窗口，且只使用全新的配置文件。</value></data>
+  <data name="Studio.Settings.BrowserIntro" xml:space="preserve"><value>browser 工具所驱动的浏览器。它必须安装在运行团队的机器上：Studio 不附带浏览器。Chrome、Edge 和 Brave 无需驱动；Safari 仅在 macOS 上运行，需先执行 sudo safaridriver --enable，且始终带窗口。Obscura 为实验性引擎，Orkeon 仅在 Linux 上验证过：需自行安装（0.2.9 或更高版本；截图需要其带渲染的归档）。它从不显示窗口，且只使用全新的配置文件。</value></data>
   <data name="Studio.Settings.BrowserEngineLabel" xml:space="preserve"><value>引擎</value></data>
   <data name="Studio.Settings.BrowserHeadless" xml:space="preserve"><value>无窗口（headless）</value></data>
   <data name="Studio.Settings.BrowserHeadlessSafari" xml:space="preserve"><value>Safari 总是显示窗口。</value></data>
   <data name="Studio.Settings.BrowserHeadlessObscura" xml:space="preserve"><value>Obscura 从不显示窗口：它始终以无窗口模式运行。</value></data>
   <data name="Studio.Settings.BrowserAllowPrivateNetwork" xml:space="preserve"><value>允许 Obscura 加载私有地址（AllowPrivateNetwork）</value></data>
-  <data name="Studio.Settings.BrowserAllowPrivateNetworkHint" xml:space="preserve"><value>默认关闭：Obscura 拒绝回环、私有和链路本地地址，无论是页面还是页面加载的内容。仅当团队必须访问本地网络中的服务时才开启。</value></data>
+  <data name="Studio.Settings.BrowserAllowPrivateNetworkHint" xml:space="preserve"><value>默认关闭：Obscura 拒绝回环、私有和链路本地地址，无论是页面还是页面加载的内容。开启后它会加载这些地址；但除非主机的 URL 策略（Security:Url）允许私有地址，否则仍会拒绝将此类地址作为要打开的页面。仅当团队必须访问本机或本地网络时才开启。</value></data>
   <data name="Studio.Settings.BrowserLegacy" xml:space="preserve"><value>此文件仍使用该节的旧名称 Orkeon:Tools:Firefox。运行仍会读取它；以后的 Orkeon 将不再读取。</value></data>
   <data name="Studio.Settings.BrowserLegacyMove" xml:space="preserve"><value>重命名该节</value></data>
   <data name="Studio.Settings.BrowserBoth" xml:space="preserve"><value>此文件以两个名称设置了该节：Orkeon:Tools:Browser 及其旧名称 Orkeon:Tools:Firefox：运行会拒绝两者同时存在。运行应读取 Orkeon:Tools:Browser。</value></data>

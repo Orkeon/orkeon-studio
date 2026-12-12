@@ -270,6 +270,32 @@ public sealed class BrowserToolsRuntimeOracleTests
             BrowserToolsSection.Engines.Order(StringComparer.Ordinal));
     }
 
+    /// <summary>
+    /// What each engine can do, as the engine itself declares it (<c>BrowserEngineCapabilities</c>):
+    /// Studio's rules on the profile and the window follow it, so an engine that gains named profiles or a
+    /// window, or loses its headless mode, fails here rather than in the tab.
+    /// </summary>
+    [Fact]
+    public void The_profile_and_window_rules_are_the_ones_each_engine_declares()
+    {
+        var table = typeof(FirefoxToolOptions).Assembly.GetType("Orkeon.Tools.Web.Browser.BrowserEngines", throwOnError: true)!
+            .GetField("s_engines", BindingFlags.NonPublic | BindingFlags.Static)!
+            .GetValue(null) as IDictionary;
+        Assert.NotNull(table);
+
+        foreach (DictionaryEntry entry in table)
+        {
+            var id = (string)entry.Key;
+            var engine = ((Delegate)entry.Value!).DynamicInvoke(new FirefoxToolOptions { Engine = id }, null)!;
+            var capabilities = engine.GetType().GetProperty("Capabilities")!.GetValue(engine)!;
+            bool Read(string name) => (bool)capabilities.GetType().GetProperty(name)!.GetValue(capabilities)!;
+
+            Assert.True(!Read("NamedProfiles") == BrowserToolsSection.TakesDisposableProfileOnly(id), $"{id}: NamedProfiles");
+            Assert.True(Read("HeadlessOnly") == BrowserToolsSection.IsHeadlessOnly(id), $"{id}: HeadlessOnly");
+            Assert.True(!Read("Headless") == string.Equals(id, BrowserToolsSection.SafariEngine, StringComparison.OrdinalIgnoreCase), $"{id}: Headless");
+        }
+    }
+
     public static TheoryData<string> Files => new()
     {
         """{ "Orkeon": { "Tools": { "Browser": { "Engine": "edge" }, "Firefox": { "Headless": true } } } }""",
@@ -392,6 +418,15 @@ public sealed class BrowserToolsProfileLifetimeTests
 
         Assert.Equal(ValidationCodes.InvalidFieldType, message.Code);
         Assert.Equal(ValidationSeverity.Warning, message.Severity);
+    }
+
+    [Fact]
+    public void A_private_network_switch_that_reads_as_no_boolean_is_a_warning_under_the_former_section_too()
+    {
+        var message = Assert.Single(Validate("""{ "Orkeon": { "Tools": { "Firefox": { "AllowPrivateNetwork": 1 } } } }"""),
+            m => m.Path == "Orkeon:Tools:Firefox:AllowPrivateNetwork");
+
+        Assert.Equal(ValidationCodes.InvalidFieldType, message.Code);
     }
 
     [Fact]

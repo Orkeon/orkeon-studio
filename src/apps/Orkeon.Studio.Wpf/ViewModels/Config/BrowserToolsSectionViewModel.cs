@@ -98,7 +98,7 @@ public sealed class BrowserToolsSectionViewModel : DocumentSectionViewModel
     /// </summary>
     public bool Headless
     {
-        get => IsObscura || (Section.Headless ?? false);
+        get => IsHeadlessOnly || (Section.Headless ?? false);
         set => SetValue(Headless, value, v => Section.Headless = v);
     }
 
@@ -184,7 +184,16 @@ public sealed class BrowserToolsSectionViewModel : DocumentSectionViewModel
     /// under Safari while the file still turns it on, so the refused pair can be undone from here,
     /// and never under Obscura, which has no window.
     /// </summary>
-    public bool CanToggleHeadless => !IsObscura && (CanRunHeadless || Headless);
+    public bool CanToggleHeadless => !IsHeadlessOnly && (CanRunHeadless || Headless);
+
+    /// <summary>Whether the engine has no window at all, so that the run ignores <c>Headless</c>: Obscura.</summary>
+    public bool IsHeadlessOnly => BrowserToolsSection.IsHeadlessOnly(Section.EffectiveEngine);
+
+    /// <summary>
+    /// Whether the private-network switch shows: under Obscura, the one engine that reads it, and under
+    /// any other while the file still turns it on, so a value left behind can be seen and cleared.
+    /// </summary>
+    public bool ShowsAllowPrivateNetwork => IsObscura || AllowPrivateNetwork;
 
     /// <summary>Whether the engine is Obscura, which has no window and runs on the disposable profile alone.</summary>
     public bool IsObscura => string.Equals(Section.EffectiveEngine, BrowserToolsSection.ObscuraEngine, StringComparison.OrdinalIgnoreCase);
@@ -235,7 +244,7 @@ public sealed class BrowserToolsSectionViewModel : DocumentSectionViewModel
         OnPropertiesChanged(nameof(Exists), nameof(Engine), nameof(EngineChoices), nameof(Headless), nameof(IsSafari),
             nameof(CanRunHeadless), nameof(CanToggleHeadless), nameof(UsesLegacySection), nameof(HasBothSections),
             nameof(Profile), nameof(KeepsBrowserOpen), nameof(SharedInstance), nameof(HasUnknownLifetime), nameof(CanEditProfile),
-            nameof(IsObscura), nameof(AllowPrivateNetwork));
+            nameof(IsObscura), nameof(IsHeadlessOnly), nameof(AllowPrivateNetwork), nameof(ShowsAllowPrivateNetwork));
     }
 }
 

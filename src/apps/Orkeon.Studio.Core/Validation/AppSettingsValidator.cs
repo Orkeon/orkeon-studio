@@ -532,7 +532,7 @@ public sealed class AppSettingsValidator
         {
             messages.Add(ValidationMessage.Warning(
                 ValidationCodes.InvalidFieldType,
-                $"'{privateNetworkPath}' must be true or false: the run ignores this value and reads it as false, private addresses refused.",
+                $"'{privateNetworkPath}' must be true or false: the run ignores this value and reads it as false (Obscura keeps refusing private addresses; the other engines ignore the key).",
                 privateNetworkPath));
         }
 

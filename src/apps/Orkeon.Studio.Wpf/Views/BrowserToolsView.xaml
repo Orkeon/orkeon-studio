@@ -1,6 +1,7 @@
 <!-- The "Browser" section of Settings › Access (expert only): the engine the browser tool drives,
      whether it shows a window, the profile it starts on, whether it stays open from one task to the
-     next and whether agents working at once share it (Orkeon:Tools:Browser). DataContext: SettingsScreenViewModel (inherited
+     next, whether agents working at once share it and whether Obscura may load private addresses
+     (Orkeon:Tools:Browser). DataContext: SettingsScreenViewModel (inherited
      from SettingsView); the fields bind Config.BrowserTools. -->
 <UserControl x:Class="Orkeon.Studio.Wpf.Views.BrowserToolsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -54,16 +55,16 @@
                    Visibility="{Binding Config.BrowserTools.IsSafari, Converter={StaticResource BooleanToVisibility}}"
                    Text="{Binding [Studio.Settings.BrowserHeadlessSafari], Source={x:Static services:I18n.Instance}}"/>
         <TextBlock Style="{StaticResource SwitchHint}"
-                   Visibility="{Binding Config.BrowserTools.IsObscura, Converter={StaticResource BooleanToVisibility}}"
+                   Visibility="{Binding Config.BrowserTools.IsHeadlessOnly, Converter={StaticResource BooleanToVisibility}}"
                    Text="{Binding [Studio.Settings.BrowserHeadlessObscura], Source={x:Static services:I18n.Instance}}"/>
 
-        <!-- Read by Obscura alone: shown under that engine only. -->
+        <!-- Read by Obscura alone: shown under that engine, and under another while the file still turns it on. -->
         <CheckBox Margin="0,14,0,0" ToolTip="Orkeon:Tools:Browser:AllowPrivateNetwork"
-                  Visibility="{Binding Config.BrowserTools.IsObscura, Converter={StaticResource BooleanToVisibility}}"
+                  Visibility="{Binding Config.BrowserTools.ShowsAllowPrivateNetwork, Converter={StaticResource BooleanToVisibility}}"
                   IsChecked="{Binding Config.BrowserTools.AllowPrivateNetwork}"
                   Content="{Binding [Studio.Settings.BrowserAllowPrivateNetwork], Source={x:Static services:I18n.Instance}}"/>
         <TextBlock Style="{StaticResource SwitchHint}"
-                   Visibility="{Binding Config.BrowserTools.IsObscura, Converter={StaticResource BooleanToVisibility}}"
+                   Visibility="{Binding Config.BrowserTools.ShowsAllowPrivateNetwork, Converter={StaticResource BooleanToVisibility}}"
                    Text="{Binding [Studio.Settings.BrowserAllowPrivateNetworkHint], Source={x:Static services:I18n.Instance}}"/>
 
         <TextBlock Style="{StaticResource FieldLabel}" Margin="0,18,0,5"

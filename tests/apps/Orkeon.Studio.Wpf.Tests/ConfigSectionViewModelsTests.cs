@@ -498,6 +498,11 @@ public sealed class BrowserToolsSectionViewModelTests
     [Fact]
     public void Leaving_obscura_gives_the_headless_switch_back_as_the_file_says_it()
     {
+        var (on, _, _) = Build("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura", "Headless": true } } } }""");
+        on.Engine = "chrome";
+        Assert.True(on.Headless);
+        Assert.True(on.CanToggleHeadless);
+
         var (section, _, _) = Build("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura" } } } }""");
         var raised = new List<string?>();
         section.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
@@ -523,6 +528,22 @@ public sealed class BrowserToolsSectionViewModelTests
         section.AllowPrivateNetwork = false;
         Assert.Null(document.GetNode("Orkeon:Tools:Browser:AllowPrivateNetwork"));
         Assert.Equal(2, changes());
+    }
+
+    [Fact]
+    public void The_private_network_switch_shows_under_obscura_and_under_another_engine_while_the_file_turns_it_on()
+    {
+        var (obscura, _, _) = Build("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura" } } } }""");
+        Assert.True(obscura.ShowsAllowPrivateNetwork);
+
+        var (firefox, _, _) = Build("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "firefox" } } } }""");
+        Assert.False(firefox.ShowsAllowPrivateNetwork);
+
+        var (left, document, _) = Build("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "chrome", "AllowPrivateNetwork": true } } } }""");
+        Assert.True(left.ShowsAllowPrivateNetwork);
+        left.AllowPrivateNetwork = false;
+        Assert.False(left.ShowsAllowPrivateNetwork);
+        Assert.Null(document.GetNode("Orkeon:Tools:Browser:AllowPrivateNetwork"));
     }
 
     [Fact]
