@@ -78,8 +78,9 @@ public sealed partial class ForgeToolPaletteTests
 
     /// <summary>
     /// The tools outside the forge's host are the engine's facts: the extensions <c>orkeon run</c>
-    /// composes its host with and the forge's host leaves out (<c>RunnerHost.Build</c>, then
-    /// <c>ForgeCommand.AddEngineServices</c> and <c>RunCommand.AddCliRagServices</c>) are exactly
+    /// composes its host with and the forge's host leaves out (<c>RunnerHost.Build</c> in the tool's
+    /// <c>CliForgeEngineHostFactory.BuildCycleHost</c>, then <c>ForgeEngineServices.Add</c> of
+    /// Orkeon.Forge and <c>RunCommand.AddCliRagServices</c>) are exactly
     /// <c>AddOrkeonChatAttach</c>, <c>AddOrkeonHumanInput</c> and <c>AddSemanticSearchTool</c>, each
     /// registering one tool, and the
     /// coworker tools are built per agent, never registered. A registration either host gains or
@@ -92,19 +93,24 @@ public sealed partial class ForgeToolPaletteTests
         var hosting = Path.Combine(root, "src", "hosting", "Orkeon.Hosting");
         var cli = Path.Combine(root, "src", "scripting", "Orkeon.Scripting.Cli", "Commands");
         var infrastructure = Path.Combine(root, "src", "core", "Orkeon.Infrastructure");
+        var forge = Path.Combine(root, "src", "scripting", "Orkeon.Forge");
         var runCommand = File.ReadAllText(Path.Combine(cli, "RunCommand.cs"));
-        var forgeCommand = File.ReadAllText(Path.Combine(cli, "Forge", "ForgeCommand.cs"));
+        var hostFactory = File.ReadAllText(Path.Combine(cli, "Forge", "CliForgeEngineHostFactory.cs"));
+        var compose = File.ReadAllText(Path.Combine(forge, "ForgeWorkshop.Compose.cs"));
+        var engineServices = File.ReadAllText(Path.Combine(forge, "ForgeEngineServices.cs"));
 
         var runSources = Directory.GetFiles(hosting, "RunnerExecution*.cs").Select(File.ReadAllText).Append(runCommand).ToList();
         var forgeSources = new[]
         {
             File.ReadAllText(Path.Combine(hosting, "RunnerHost.cs")),
-            Member(forgeCommand, "static Microsoft.Extensions.Hosting.IHost BuildEngineHost("),
-            Member(forgeCommand, "static void AddEngineServices("),
+            Between(hostFactory, "internal static IHost BuildCycleHost(", "internal static IHost BuildRephraseHost("),
+            Member(engineServices, "public static void Add(IServiceCollection services,"),
             Member(runCommand, "static void AddCliRagServices("),
         };
-        Assert.Contains("AddEngineServices(services,", forgeSources[1], StringComparison.Ordinal);
-        Assert.Contains("AddCliRagServices(services)", forgeSources[2], StringComparison.Ordinal);
+        // The cycle's host is the tool's factory, handed the forge's own registrations by the workshop.
+        Assert.Contains("AddForgeServices = services => ForgeEngineServices.Add(services,", compose, StringComparison.Ordinal);
+        Assert.Contains("addForgeServices(services);", forgeSources[1], StringComparison.Ordinal);
+        Assert.Contains("AddCliRagServices(services)", forgeSources[1], StringComparison.Ordinal);
 
         var runOnly = Extensions(runSources).Except(Extensions(forgeSources), StringComparer.Ordinal).Order(StringComparer.Ordinal);
         Assert.Equal(["AddOrkeonChatAttach", "AddOrkeonHumanInput", "AddSemanticSearchTool"], runOnly);
@@ -147,6 +153,16 @@ public sealed partial class ForgeToolPaletteTests
         Assert.Equal(
             registered.Concat(coworker).Order(StringComparer.Ordinal),
             ForgeToolPalette.OutsideTheForgeHost.Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>The text of <paramref name="source"/> from <paramref name="start"/> up to <paramref name="end"/>: an expression-bodied member and the next.</summary>
+    private static string Between(string source, string start, string end)
+    {
+        var from = source.IndexOf(start, StringComparison.Ordinal);
+        Assert.True(from >= 0, start + " not found");
+        var to = source.IndexOf(end, from, StringComparison.Ordinal);
+        Assert.True(to >= 0, end + " not found");
+        return source[from..to];
     }
 
     /// <summary>The member that starts with <paramref name="signature"/>, up to its closing brace at four spaces.</summary>
@@ -209,7 +225,7 @@ public sealed partial class ForgeToolPaletteTests
     public void The_denied_tools_are_the_engines()
     {
         var sandbox = File.ReadAllText(Path.Combine(
-            OrkeonSources.Root(), "src", "scripting", "Orkeon.Scripting.Cli", "Commands", "Forge", "ForgeSandbox.cs"));
+            OrkeonSources.Root(), "src", "scripting", "Orkeon.Forge", "ForgeSandbox.cs"));
         var start = sandbox.IndexOf("DeniedTools =", StringComparison.Ordinal);
         Assert.True(start >= 0, "ForgeSandbox.DeniedTools not found");
         var block = sandbox[start..sandbox.IndexOf("};", start, StringComparison.Ordinal)];

@@ -87,6 +87,27 @@ public class ForgeEventParserTests
         Assert.Equal("something.new", parsed!.Kind);
         Assert.Equal(3, parsed.Version);   // a future version is surfaced, not enforced
     }
+
+    /// <summary>
+    /// Every kind the engine emits, and every kind a client writes on its stdin, is one Studio
+    /// declares: a kind Orkeon adds to its vocabulary fails here rather than be skipped unseen.
+    /// The only kind of Studio's own is <see cref="ForgeEventKinds.QuestionAsked"/>.
+    /// </summary>
+    [Fact]
+    public void Studio_declares_every_kind_of_the_engines_vocabulary()
+    {
+        var studio = typeof(ForgeEventKinds)
+            .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+            .Where(field => field.IsLiteral)
+            .Select(field => (string)field.GetRawConstantValue()!)
+            .ToHashSet(StringComparer.Ordinal);
+        var engine = Orkeon.Constants.Protocol.ForgeEventKinds.All
+            .Concat(Orkeon.Constants.Protocol.ForgeEventKinds.Inbound)
+            .ToHashSet(StringComparer.Ordinal);
+
+        Assert.Empty(engine.Except(studio, StringComparer.Ordinal));
+        Assert.Equal([ForgeEventKinds.QuestionAsked], studio.Except(engine, StringComparer.Ordinal));
+    }
 }
 
 /// <summary>The stage → milestone table of the UX study §3, pinned line by line.</summary>

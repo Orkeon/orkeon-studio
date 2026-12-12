@@ -2,9 +2,9 @@ namespace Orkeon.Studio.Core.Forge;
 
 /// <summary>
 /// The <c>code</c>s of the engine's <c>error</c> events (<see cref="ForgeEventKinds.Error"/>) a screen
-/// reads beyond <c>recoverable</c> and <c>terminal</c> — re-declared like the warning codes
-/// (<see cref="ForgeWarningCodes"/>), Studio.Core never referencing the CLI; a drift test pins the literal
-/// against the engine's own. A code not listed here is said as the engine wrote it.
+/// reads beyond <c>recoverable</c> and <c>terminal</c>: each is the engine's own constant of
+/// <c>Orkeon.Constants.Protocol.ForgeErrorCodes</c> (Orkeon #532), like the event kinds. A code not listed
+/// here is said as the engine wrote it.
 /// </summary>
 public static class ForgeErrorCodes
 {
@@ -14,5 +14,5 @@ public static class ForgeErrorCodes
     /// resumable once the settings are fixed (<c>recoverable: true</c>) — either way the way out is the
     /// settings, never the diagnostic.
     /// </summary>
-    public const string SettingsRefused = "FORGE-SETTINGS-REFUSED";
+    public const string SettingsRefused = Orkeon.Constants.Protocol.ForgeErrorCodes.SettingsRefused;
 }

@@ -67,7 +67,7 @@ public sealed class ForgeCrewDecisionDeriveTests : IDisposable
     [Fact]
     public void The_derivation_is_the_engines()
     {
-        var forge = Path.Combine(OrkeonSources.Root(), "src", "scripting", "Orkeon.Scripting.Cli", "Commands", "Forge");
+        var forge = Path.Combine(OrkeonSources.Root(), "src", "scripting", "Orkeon.Forge");
         var decision = File.ReadAllText(Path.Combine(forge, "ForgeCrewDecision.cs"));
         var session = File.ReadAllText(Path.Combine(forge, "ForgeSession.cs"));
 

@@ -8,7 +8,8 @@ namespace Orkeon.Studio.Core.Tests;
 /// STUDIO-24: <see cref="FolderSlug"/> is the one slug implementation of the CLI and Studio.
 /// Two used to coexist — the forge session's and the team catalog's — and they disagreed on
 /// the cap, the cut and the fallback, so a name could not be trusted to give the folder the
-/// other side would compute. This guard reads the sources of the CLI and of every Studio
+/// other side would compute. This guard reads the sources of the CLI and of Orkeon.Forge (the
+/// forge left the CLI for that library, Orkeon #526), and of every Studio
 /// project and fails on anything shaped like a third one: the accent-stripping idiom a slug
 /// needs (a FormD decomposition, a filter on non-spacing marks), or a method from a string to
 /// a string named after slugs.
@@ -20,10 +21,11 @@ namespace Orkeon.Studio.Core.Tests;
 /// </remarks>
 public sealed partial class FolderSlugDriftTests
 {
-    /// <summary>The CLI and the Studio projects, relative to the repository root.</summary>
+    /// <summary>The CLI, Orkeon.Forge and the Studio projects, relative to the root of their repository.</summary>
     private static readonly string[] ScannedProjects =
     [
         "src/scripting/Orkeon.Scripting.Cli",
+        "src/scripting/Orkeon.Forge",
         "src/apps/Orkeon.Studio.Core",
         "src/apps/Orkeon.Studio.Wpf",
         "src/apps/Orkeon.Studio.Config",
@@ -38,7 +40,7 @@ public sealed partial class FolderSlugDriftTests
     /// </summary>
     private static readonly Dictionary<string, string> AccentFoldingExemptions = new(StringComparer.Ordinal)
     {
-        ["src/scripting/Orkeon.Scripting.Cli/Commands/UseCases/UseCaseText.cs"] =
+        ["src/scripting/Orkeon.Forge/UseCases/UseCaseText.cs"] =
             "STUDIO-38: the search normalization folds a query and a use-case sheet alike (FormKD) "
             + "so BM25 matches 'resume' with 'résumé'; it produces terms, never a folder name.",
     };
@@ -157,7 +159,7 @@ public sealed partial class FolderSlugDriftTests
 
     /// <summary>
     /// Every scanned source file, with its path relative to the root of its repository: the
-    /// CLI lives in Orkeon (<see cref="OrkeonSources"/>), the Studio projects here.
+    /// CLI and Orkeon.Forge live in Orkeon (<see cref="OrkeonSources"/>), the Studio projects here.
     /// </summary>
     private static IEnumerable<(string Relative, string Path)> SourceFiles() =>
         ScannedProjects
@@ -171,7 +173,7 @@ public sealed partial class FolderSlugDriftTests
                 .Any(segment => segment is "bin" or "obj" or "obj-linux"))
             .OrderBy(file => file.Path, StringComparer.Ordinal);
 
-    /// <summary>The CLI project is Orkeon's; every other scanned path is this repository's.</summary>
+    /// <summary>The CLI and Orkeon.Forge are Orkeon's; every other scanned path is this repository's.</summary>
     private static string RootOf(string relativePath) =>
         relativePath.StartsWith("src/scripting/", StringComparison.Ordinal) ? OrkeonSources.Root() : RepositoryRoot();
 

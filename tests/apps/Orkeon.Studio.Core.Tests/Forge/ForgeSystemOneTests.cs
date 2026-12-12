@@ -280,13 +280,15 @@ public sealed partial class ForgeSystemOneTests
     }
 
     /// <summary>
-    /// The options, the event kind and the severity above are the forge's own spelling, which Studio
-    /// cannot reference: each is read off the engine's source, where a rename would otherwise pass unseen.
+    /// The options and the severity above are the forge's own spelling, which Studio cannot reference:
+    /// each is read off the engine's source, where a rename would otherwise pass unseen. The
+    /// <c>systemone.answered</c> kind is the engine's constant, which Studio aliases: its row checks that
+    /// System One still emits it, where the session reads its calls.
     /// </summary>
     [Theory]
     [InlineData("ForgeCommand.cs", "\"--crew-decision\"")]
     [InlineData("ForgeCommand.cs", "\"--no-decision\"")]
-    [InlineData("ForgeSystemOne.cs", "\"systemone.answered\"")]
+    [InlineData("ForgeSystemOne.cs", "Emit(ForgeEventKinds.SystemOneAnswered,")]
     [InlineData("ForgeRunStages.cs", "Severity = \"info\"")]
     public void What_Studio_reads_of_the_forge_is_spelt_as_the_forge_writes_it(string file, string spelling) =>
         Assert.Contains(spelling, ForgeSource(file), StringComparison.Ordinal);
@@ -372,20 +374,32 @@ public sealed partial class ForgeSystemOneTests
     [GeneratedRegex(@"[{,]\s*passes\s*=", RegexOptions.CultureInvariant)]
     private static partial Regex PassesMemberPattern();
 
-    /// <summary>A file of the forge command, off the Orkeon checkout, comments stripped.</summary>
+    /// <summary>A file of the forge (Orkeon.Forge, else the tool's forge verb), off the Orkeon checkout, comments stripped.</summary>
     private static string ForgeSource(string file)
     {
-        var path = Path.Combine(
-            Orkeon.Studio.Tests.Shared.OrkeonSources.Root(), "src", "scripting", "Orkeon.Scripting.Cli", "Commands", "Forge", file);
+        var scripting = Path.Combine(Orkeon.Studio.Tests.Shared.OrkeonSources.Root(), "src", "scripting");
+        var library = Path.Combine(scripting, "Orkeon.Forge", file);
+        var verb = Path.Combine(scripting, "Orkeon.Scripting.Cli", "Commands", "Forge", file);
+        // A name in both would make the pick silent: the test must say which one it reads.
+        Assert.False(File.Exists(library) && File.Exists(verb), $"{file} is in both Orkeon.Forge and the CLI's forge verb.");
+        var path = File.Exists(library) ? library : verb;
         Assert.True(File.Exists(path), $"{file} is no longer in the Orkeon checkout.");
         return LineCommentPattern().Replace(BlockCommentPattern().Replace(File.ReadAllText(path), ""), "");
     }
 
-    /// <summary>The anonymous payload of every <c>Emit("kind", new { … })</c> of <paramref name="source"/>.</summary>
+    /// <summary>
+    /// The anonymous payload of every <c>Emit(kind, new { … })</c> of <paramref name="source"/>, the kind
+    /// written as its literal or as the engine's constant (<c>ForgeEventKinds.TaskCompleted</c>, Orkeon #530).
+    /// </summary>
     private static List<string> PayloadsOf(string source, string kind)
     {
+        var constant = typeof(Orkeon.Constants.Protocol.ForgeEventKinds)
+            .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+            .Single(field => field.IsLiteral && Equals(field.GetRawConstantValue(), kind))
+            .Name;
+        var spelling = @"(?:""" + Regex.Escape(kind) + @"""|ForgeEventKinds\." + constant + @"\b)";
         var payloads = new List<string>();
-        foreach (Match call in Regex.Matches(source, @"\bEmit\(\s*""" + Regex.Escape(kind) + @"""\s*,", RegexOptions.CultureInvariant))
+        foreach (Match call in Regex.Matches(source, @"\bEmit\(\s*" + spelling + @"\s*,", RegexOptions.CultureInvariant))
         {
             var end = source.IndexOf(';', call.Index);
             payloads.AddRange(BlockFrom(end < 0 ? source[call.Index..] : source[call.Index..end], call.Length));
@@ -499,9 +513,9 @@ public sealed partial class ForgeSystemOneTests
 
     /// <summary>
     /// The engine's <c>FORGE-DECISION-UNAVAILABLE</c> message for a <c>required</c> crew with the circuit off
-    /// for <c>no-key</c> (<c>ForgeCommand.UnavailableDecisionMessage</c> over <c>DecisionCircuit.OffReason</c>):
-    /// the off reason already ends with the detail. The method is internal to the CLI, which no package
-    /// carries: <see cref="The_engines_unavailable_message_ends_its_off_reason_with_the_detail"/> pins its parts.
+    /// for <c>no-key</c> (<c>ForgeWorkshop.UnavailableDecisionMessage</c> over <c>DecisionCircuit.OffReason</c>):
+    /// the off reason already ends with the detail. The method is internal to Orkeon.Forge, which Studio
+    /// does not reference: <see cref="The_engines_unavailable_message_ends_its_off_reason_with_the_detail"/> pins its parts.
     /// </summary>
     private const string NoKeyUnavailableMessage =
         "The crew's decision mode is 'required' and the decision circuit is off: " + NoKeyDetail
@@ -542,13 +556,13 @@ public sealed partial class ForgeSystemOneTests
 
     /// <summary>
     /// The sentence the tests above feed is the engine's: the refusal joins the off reason and its remedy
-    /// (<c>ForgeCommand.UnavailableDecisionMessage</c>), the off reason of <c>no-key</c> ends with the
+    /// (<c>ForgeWorkshop.UnavailableDecisionMessage</c>), the off reason of <c>no-key</c> ends with the
     /// detail (<c>DecisionCircuit.OffReason</c>), and the error carries that same detail.
     /// </summary>
     [Fact]
     public void The_engines_unavailable_message_ends_its_off_reason_with_the_detail()
     {
-        var command = ForgeSource("ForgeCommand.cs");
+        var command = ForgeSource("ForgeWorkshop.Compose.cs");
         Assert.Contains("$\"The crew's decision mode is 'required' and {hostCircuit.OffReason}: \"", command, StringComparison.Ordinal);
         Assert.Contains("\"give the decision provider its key before its trial.\"", command, StringComparison.Ordinal);
         Assert.Matches(@"ErrorWithCause\([^;]*hostCircuit\.Detail\)", command);
@@ -563,17 +577,14 @@ public sealed partial class ForgeSystemOneTests
     }
 
     /// <summary>
-    /// The settings refusal's code (Orkeon #473, #475) is the engine's literal, and both the cycle and the
+    /// The settings refusal's code (Orkeon #473, #475) is the engine's constant, and both the cycle and the
     /// rephrase write it: the wizard sends that refusal to the settings, recoverable or not.
     /// </summary>
     [Fact]
     public void The_settings_refusal_code_is_the_engines()
     {
-        Assert.Contains(
-            $"public const string SettingsRefused = \"{ForgeErrorCodes.SettingsRefused}\";",
-            ForgeSource("ForgeBlueprintCompiler.cs"),
-            StringComparison.Ordinal);
-        Assert.Matches(@"events\.Error\(ForgeErrorCodes\.SettingsRefused,[^;]*recoverable: resumed", ForgeSource("ForgeCommand.cs"));
+        Assert.Equal("FORGE-SETTINGS-REFUSED", Orkeon.Studio.Core.Forge.ForgeErrorCodes.SettingsRefused);
+        Assert.Matches(@"events\.Error\(ForgeErrorCodes\.SettingsRefused,[^;]*recoverable: resumed", ForgeSource("ForgeWorkshop.Compose.cs"));
         Assert.Contains("SettingsRefusedCode = ForgeErrorCodes.SettingsRefused;", ForgeSource("ForgeRephrase.cs"), StringComparison.Ordinal);
     }
 

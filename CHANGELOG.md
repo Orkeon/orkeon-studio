@@ -4,6 +4,18 @@ All notable changes to Orkeon Studio are recorded here. Breaking changes come fi
 
 ## Unreleased
 
+Built against Orkeon `main` at `30be071a8` (untagged), from packs of that commit in `dev-feed/`.
+
+### Changed
+
+- **The forge is now a library on the engine's side** (Orkeon [#526](https://github.com/Orkeon/orkeon/issues/526)): Orkeon moves the forge and the use-case gallery out of the `orkeon` tool into `Orkeon.Forge`. `orkeon forge` and `orkeon usecases` keep their verbs, options and exit codes, and every file the forge touches now goes through Orkeon's virtual file system; a team folder, a workspace or a read folder behind a junction or link to another drive is still reached, and a settings file copied into a promoted team keeps its owner-only permissions on Linux ([#529](https://github.com/Orkeon/orkeon/issues/529), [#528](https://github.com/Orkeon/orkeon/issues/528)). The drift tests read the forge's sources at their new place.
+- **The forge says more of its refusals on its event stream** (Orkeon [#529](https://github.com/Orkeon/orkeon/issues/529), [#531](https://github.com/Orkeon/orkeon/issues/531), [#532](https://github.com/Orkeon/orkeon/issues/532)): a refusal of a cycle, a resume, a promotion or a reopen that was only written on stderr is now an `error` event then `session.finished`, so the « create a team » step shows its « The engine refused to go on. » card, with the engine's code and sentence, where it showed the exit code and stderr. New codes come with it (`FORGE-PATH-OUTSIDE`, `FORGE-SESSION-UNKNOWN`, `FORGE-REQUEST-INVALID`, `FORGE-REPHRASE-FAILED`), shown as the engine writes them; a failed rephrase is now an `error` line and exit 2, which the rephrase button already reads. The gallery's import messages may now end with an `orkeon usecases` hint.
+- **The forge's event kinds and codes are the engine's constants**: the event kinds Studio reads are `Orkeon.Constants.Protocol.ForgeEventKinds`, a kind the engine adds failing a test until Studio declares it, and the error and warning codes are `Orkeon.Constants.Protocol.ForgeErrorCodes` (Orkeon [#532](https://github.com/Orkeon/orkeon/issues/532)). The forge now writes its events through those kind constants rather than literals ([#530](https://github.com/Orkeon/orkeon/issues/530)), and the drift tests look for them so.
+
+### Security
+
+- **`Microsoft.Bcl.Cryptography` 10.0.16** comes with the Orkeon packages (Orkeon [#543](https://github.com/Orkeon/orkeon/pull/543)), out of the range of the advisory [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) (10.0.0 to 10.0.15), which the restore audit reports.
+
 ## [1.5.0] - 2026-12-01
 
 This release takes the number of the Orkeon release it is built on. Built on Orkeon [`1.5.0`](https://github.com/Orkeon/orkeon/releases/tag/v1.5.0): `OrkeonVersion` moves from `1.4.0` to `1.5.0`, CI clones the tag `v1.5.0` for the drift tests, and the temporary `dev-feed/` of untagged packs is gone. That release carries the `browser` tool, Microsoft Teams accounts, conversation caching, `shell_command` reads kept inside the mounts and `human_input` forms; its own breaking changes are listed in [its changelog](https://github.com/Orkeon/orkeon/blob/main/CHANGELOG.md).

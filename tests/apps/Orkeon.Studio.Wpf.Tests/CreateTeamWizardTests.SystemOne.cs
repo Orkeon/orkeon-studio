@@ -557,7 +557,7 @@ public partial class CreateTeamWizardTests
     /// A trial refused for the decision models off (<c>FORGE-DECISION-UNAVAILABLE</c>) says the engine's
     /// own sentence of the circuit (<c>detail</c>, Orkeon #467) once, on the status line, on the card and
     /// in the report: the user reads which variable and which setting to fill. The engine's message
-    /// already ends its off reason with it (<c>ForgeCommand.UnavailableDecisionMessage</c>), so it is said
+    /// already ends its off reason with it (<c>ForgeWorkshop.UnavailableDecisionMessage</c>), so it is said
     /// as written; a message that lacks it is followed by it.
     /// </summary>
     [Theory]
