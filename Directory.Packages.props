@@ -16,12 +16,12 @@
        tag v$(OrkeonVersion) for the drift tests, or the commit OrkeonSourceRef names when
        it is set: moving it moves both. -->
   <PropertyGroup>
-    <!-- TEMPORARY: packed from Orkeon main (8ac8e104f), served by dev-feed/ (see nuget.config).
+    <!-- TEMPORARY: packed from Orkeon main (30be071a8), served by dev-feed/ (see nuget.config).
          OrkeonSourceRef is that commit: CI clones it for the drift tests, a -local version
          having no tag, and the release pipeline refuses a tag while it is set. The closing
          commit removes it with dev-feed/. -->
-    <OrkeonVersion>1.5.1-local.202612091000</OrkeonVersion>
-    <OrkeonSourceRef>8ac8e104f18733fab42c6d787386804edd829a29</OrkeonSourceRef>
+    <OrkeonVersion>1.5.1-local.202612121000</OrkeonVersion>
+    <OrkeonSourceRef>30be071a8a32eb22ff706f7d1eadad3202230cdf</OrkeonSourceRef>
   </PropertyGroup>
   <ItemGroup Label="Orkeon">
     <PackageVersion Include="Orkeon" Version="$(OrkeonVersion)" />
