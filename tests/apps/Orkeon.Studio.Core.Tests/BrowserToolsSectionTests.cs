@@ -85,6 +85,7 @@ public sealed class BrowserToolsSectionTests
         Assert.Equal(typeof(string), typeof(FirefoxToolOptions).GetProperty("Profile")?.PropertyType);
         Assert.Equal(typeof(FirefoxBrowserLifetime), typeof(FirefoxToolOptions).GetProperty("Lifetime")?.PropertyType);
         Assert.Equal(typeof(bool), typeof(FirefoxToolOptions).GetProperty("SharedInstance")?.PropertyType);
+        Assert.Equal(typeof(bool), typeof(FirefoxToolOptions).GetProperty("AllowPrivateNetwork")?.PropertyType);
         Assert.NotNull(typeof(FirefoxToolOptions).GetProperty("DeniedProfiles"));
         Assert.Equal(BrowserToolsSection.DefaultEngine, new FirefoxToolOptions().Engine);
 
@@ -102,6 +103,8 @@ public sealed class BrowserToolsSectionTests
         Assert.NotEmpty(profiles);
         Assert.All(profiles, row => Assert.Contains($"`{BrowserToolsSection.DisposableProfile}` (the default", row, StringComparison.Ordinal));
         Assert.Contains(reference, line => line.StartsWith("| `SharedInstance` | boolean | `false` |", StringComparison.Ordinal));
+        Assert.Contains(reference, line => line.StartsWith("| `AllowPrivateNetwork` | boolean | `false` |", StringComparison.Ordinal)
+            && line.Contains("`obscura`", StringComparison.Ordinal));
     }
 }
 
@@ -382,6 +385,40 @@ public sealed class BrowserToolsProfileLifetimeTests
     }
 
     [Fact]
+    public void A_private_network_switch_that_reads_as_no_boolean_is_a_warning()
+    {
+        var message = Assert.Single(Validate("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura", "AllowPrivateNetwork": "yes" } } } }"""),
+            m => m.Path == "Orkeon:Tools:Browser:AllowPrivateNetwork");
+
+        Assert.Equal(ValidationCodes.InvalidFieldType, message.Code);
+        Assert.Equal(ValidationSeverity.Warning, message.Severity);
+    }
+
+    [Fact]
+    public void Obscura_with_headless_set_either_way_earns_no_message()
+    {
+        Assert.DoesNotContain(Validate("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura", "Headless": false } } } }"""),
+            m => m.Path?.StartsWith("Orkeon:Tools:Browser", StringComparison.Ordinal) == true);
+        Assert.DoesNotContain(Validate("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura", "Headless": true } } } }"""),
+            m => m.Path?.StartsWith("Orkeon:Tools:Browser", StringComparison.Ordinal) == true);
+    }
+
+    [Fact]
+    public void The_private_network_switch_round_trips_and_off_is_written_as_no_key()
+    {
+        var document = AppSettingsDocument.CreateEmpty();
+        var browser = document.BrowserTools;
+
+        browser.AllowPrivateNetwork = true;
+        Assert.True(document.GetBoolean("Orkeon:Tools:Browser:AllowPrivateNetwork"));
+        Assert.True(browser.AllowPrivateNetwork);
+
+        browser.AllowPrivateNetwork = false;
+        Assert.Null(document.GetNode("Orkeon:Tools:Browser"));
+        Assert.Null(browser.AllowPrivateNetwork);
+    }
+
+    [Fact]
     public void A_shared_switch_that_reads_as_no_boolean_is_a_warning()
     {
         var message = Assert.Single(Validate("""{ "Orkeon": { "Tools": { "Browser": { "SharedInstance": "yes" } } } }"""),
@@ -397,6 +434,9 @@ public sealed class BrowserToolsProfileLifetimeTests
     [InlineData("chrome", "~/agents", true)]
     [InlineData("safari", "agents", true)]
     [InlineData("safari", "DISPOSABLE", false)]
+    [InlineData("obscura", "agents", true)]
+    [InlineData("Obscura", "/home/agents/profile", true)]
+    [InlineData("obscura", "disposable", false)]
     [InlineData("firefox", "agents", false)]
     [InlineData("brave", "disposable", false)]
     [InlineData("opera", "agents", false)]
@@ -483,6 +523,10 @@ public sealed class BrowserToolsProfileLifetimeTests
         """{ "Orkeon": { "Tools": { "Browser": { "Profile": [ "p" ], "Lifetime": [ "Host" ], "SharedInstance": [ true ] } } } }""",
         """{ "Orkeon": { "Tools": { "Browser": { "DeniedProfiles": "a, b;c" } } } }""",
         """{ "Orkeon": { "Tools": { "Browser": { "Lifetime": "Host" }, "Firefox": { "Lifetime": "Run" } } } }""",
+        """{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura", "AllowPrivateNetwork": true } } } }""",
+        """{ "Orkeon": { "Tools": { "Browser": { "AllowPrivateNetwork": "True" } } } }""",
+        """{ "Orkeon": { "Tools": { "Browser": { "AllowPrivateNetwork": "yes" } } } }""",
+        """{ "Orkeon": { "Tools": { "Firefox": { "AllowPrivateNetwork": "true" } } } }""",
     };
 
     /// <summary>What the run reads, and refuses, is what Studio reads and calls an error.</summary>
@@ -513,6 +557,7 @@ public sealed class BrowserToolsProfileLifetimeTests
         Assert.Equal(read.Profile, browser.Profile);
         Assert.Equal(read.Lifetime.ToString(), browser.EffectiveLifetime, StringComparer.OrdinalIgnoreCase);
         Assert.Equal(read.SharedInstance, browser.SharedInstance ?? false);
+        Assert.Equal(read.AllowPrivateNetwork, browser.AllowPrivateNetwork ?? false);
         Assert.Equal(read.DeniedProfiles.Order(StringComparer.Ordinal), browser.DeniedProfiles.Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal));
     }
 }

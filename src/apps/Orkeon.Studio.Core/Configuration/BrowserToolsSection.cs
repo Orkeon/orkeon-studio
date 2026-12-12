@@ -6,7 +6,8 @@ namespace Orkeon.Studio.Core.Configuration;
 /// Typed view over <c>Orkeon:Tools:Browser</c>, the section of the <c>browser</c> tool (Orkeon #440):
 /// which browser the run drives (<see cref="Engine"/>), whether it shows a window
 /// (<see cref="Headless"/>), the profile it starts on (<see cref="Profile"/>), how long it lives
-/// (<see cref="Lifetime"/>) and whether the runs of a host share it (<see cref="SharedInstance"/>). Read by <c>AddOrkeonWebTools</c> in <c>Orkeon.Tools.Web</c>
+/// (<see cref="Lifetime"/>), whether the runs of a host share it (<see cref="SharedInstance"/>) and
+/// whether Obscura may load private addresses (<see cref="AllowPrivateNetwork"/>). Read by <c>AddOrkeonWebTools</c> in <c>Orkeon.Tools.Web</c>
 /// (<c>FirefoxToolOptions.BrowserSectionName</c>), which Studio does not reference, so the path is
 /// spelt here and pinned by a drift test.
 /// <para>
@@ -33,11 +34,31 @@ public sealed class BrowserToolsSection
     /// <summary>The engine that runs on macOS alone and has no headless mode.</summary>
     public const string SafariEngine = "safari";
 
+    /// <summary>
+    /// The experimental engine (Orkeon #549): a headless browser of its own, with no window at all, which
+    /// runs on the disposable profile alone and reads <see cref="AllowPrivateNetwork"/>.
+    /// </summary>
+    public const string ObscuraEngine = "obscura";
+
     /// <summary>The engines the runtime knows, in the spelling it documents (it ignores the case).</summary>
-    public static IReadOnlyList<string> Engines { get; } = [DefaultEngine, "chrome", "edge", "brave", SafariEngine];
+    public static IReadOnlyList<string> Engines { get; } = [DefaultEngine, "chrome", "edge", "brave", SafariEngine, ObscuraEngine];
 
     /// <summary>The engines built on Chromium, which take a profile by the path of its folder alone.</summary>
     public static IReadOnlyList<string> ChromiumEngines { get; } = ["chrome", "edge", "brave"];
+
+    /// <summary>
+    /// Whether <paramref name="engine"/> runs on the disposable profile alone, so that the browser refuses
+    /// any other at the agent's first action: Safari and Obscura (<c>NamedProfiles</c> false in the engine).
+    /// </summary>
+    public static bool TakesDisposableProfileOnly(string engine) =>
+        string.Equals(engine, SafariEngine, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(engine, ObscuraEngine, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Whether <paramref name="engine"/> has no window at all, so that it always runs headless and the
+    /// run ignores <see cref="Headless"/> (<c>HeadlessOnly</c> in the engine): Obscura.
+    /// </summary>
+    public static bool IsHeadlessOnly(string engine) => string.Equals(engine, ObscuraEngine, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The profile a browser starts on when none is named: a fresh folder, removed when it closes.</summary>
     public const string DisposableProfile = "disposable";
@@ -166,6 +187,18 @@ public sealed class BrowserToolsSection
     {
         get => _document.GetBoolean(KeyPath("SharedInstance"));
         set => Write("SharedInstance", value is true ? JsonValue.Create(true) : null);
+    }
+
+    /// <summary>
+    /// Whether the <see cref="ObscuraEngine"/> engine may load loopback, private and link-local addresses
+    /// (<c>--allow-private-network</c>), as the run reads it; null when the key is absent or reads as no
+    /// boolean, which the run takes as false. Other engines ignore it. Writing false removes the key,
+    /// the runtime's default.
+    /// </summary>
+    public bool? AllowPrivateNetwork
+    {
+        get => _document.GetBoolean(KeyPath("AllowPrivateNetwork"));
+        set => Write("AllowPrivateNetwork", value is true ? JsonValue.Create(true) : null);
     }
 
     /// <summary>

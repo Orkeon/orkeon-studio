@@ -6,7 +6,8 @@ namespace Orkeon.Studio.Config.Presentation;
 /// <summary>
 /// The <c>Orkeon:Tools:Browser</c> section (Orkeon #440): the engine the <c>browser</c> tool drives,
 /// whether it shows a window, the profile it starts on, whether it stays open from one task to the next
-/// (<c>Lifetime</c>) and whether agents working at once share it (<c>SharedInstance</c>). The runtime's
+/// (<c>Lifetime</c>), whether agents working at once share it (<c>SharedInstance</c>) and whether Obscura
+/// may load private addresses (<c>AllowPrivateNetwork</c>, read by that engine alone). The runtime's
 /// defaults are written as no key; a value
 /// written moves a lone former <c>Orkeon:Tools:Firefox</c> section under the new name first
 /// (<see cref="BrowserToolsSection"/>), so the file never holds the two the run refuses together.
@@ -29,9 +30,10 @@ internal sealed class BrowserForm : ISettingsForm
     private string _headlessPath = BrowserToolsSection.SectionPath + ":Headless";
     private string _sharedPath = BrowserToolsSection.SectionPath + ":SharedInstance";
     private string _lifetimePath = BrowserToolsSection.SectionPath + ":Lifetime";
+    private string _privateNetworkPath = BrowserToolsSection.SectionPath + ":AllowPrivateNetwork";
 
     /// <summary>
-    /// The engines the chooser shows: the five the runtime knows, then the one the file writes when it
+    /// The engines the chooser shows: the ones the runtime knows, then the one the file writes when it
     /// is none of them, kept as written for the validator to judge.
     /// </summary>
     public IReadOnlyList<string> EngineChoices { get; private set; } = BrowserToolsSection.Engines;
@@ -66,6 +68,12 @@ internal sealed class BrowserForm : ISettingsForm
 
     /// <summary>The text <c>SharedInstance</c> holds when it reads as no boolean, else null.</summary>
     public string? SharedInstanceAsWritten { get; set; }
+
+    /// <summary>Whether Obscura may load private addresses; null when the key is absent. Other engines ignore it.</summary>
+    public bool? AllowPrivateNetwork { get; set; }
+
+    /// <summary>The text <c>AllowPrivateNetwork</c> holds when it reads as no boolean, else null.</summary>
+    public string? AllowPrivateNetworkAsWritten { get; set; }
 
     /// <summary>Whether the file names the section by its former name alone.</summary>
     public bool UsesLegacySection { get; private set; }
@@ -103,6 +111,8 @@ internal sealed class BrowserForm : ISettingsForm
         LifetimeAsWritten = KeepsBrowserOpen is null ? section.Lifetime : null;
         ReadPaths(document);
         SharedInstanceAsWritten = FieldText.UnreadableSwitch(document, _sharedPath);
+        AllowPrivateNetwork = section.AllowPrivateNetwork;
+        AllowPrivateNetworkAsWritten = FieldText.UnreadableSwitch(document, _privateNetworkPath);
         UsesLegacySection = section.LegacyExists && !section.Exists;
     }
 
@@ -112,6 +122,7 @@ internal sealed class BrowserForm : ISettingsForm
         _headlessPath = section.HeadlessPath;
         _sharedPath = section.KeyPath("SharedInstance");
         _lifetimePath = section.KeyPath("Lifetime");
+        _privateNetworkPath = section.KeyPath("AllowPrivateNetwork");
     }
 
     /// <inheritdoc />
@@ -122,6 +133,7 @@ internal sealed class BrowserForm : ISettingsForm
         var errors = new List<string>();
         FieldText.RefuseUnreadableSwitch(HeadlessAsWritten, _headlessPath, errors);
         FieldText.RefuseUnreadableSwitch(SharedInstanceAsWritten, _sharedPath, errors);
+        FieldText.RefuseUnreadableSwitch(AllowPrivateNetworkAsWritten, _privateNetworkPath, errors);
         if (LifetimeAsWritten is not null)
         {
             errors.Add(string.Create(CultureInfo.InvariantCulture,
@@ -146,6 +158,8 @@ internal sealed class BrowserForm : ISettingsForm
             section.Headless = Headless;
         if (section.SharedInstance != SharedInstance || FieldText.UnreadableSwitch(document, _sharedPath) is not null)
             section.SharedInstance = SharedInstance;
+        if (section.AllowPrivateNetwork != AllowPrivateNetwork || FieldText.UnreadableSwitch(document, _privateNetworkPath) is not null)
+            section.AllowPrivateNetwork = AllowPrivateNetwork;
         // "disposable" and blank are the same profile: neither rewrites the other.
         if (!string.Equals(BrowserToolsSection.NormalizeProfile(Profile), BrowserToolsSection.NormalizeProfile(section.Profile), StringComparison.Ordinal))
             section.Profile = Profile;

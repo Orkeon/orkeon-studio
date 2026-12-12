@@ -53,6 +53,18 @@
         <TextBlock Style="{StaticResource SwitchHint}"
                    Visibility="{Binding Config.BrowserTools.IsSafari, Converter={StaticResource BooleanToVisibility}}"
                    Text="{Binding [Studio.Settings.BrowserHeadlessSafari], Source={x:Static services:I18n.Instance}}"/>
+        <TextBlock Style="{StaticResource SwitchHint}"
+                   Visibility="{Binding Config.BrowserTools.IsObscura, Converter={StaticResource BooleanToVisibility}}"
+                   Text="{Binding [Studio.Settings.BrowserHeadlessObscura], Source={x:Static services:I18n.Instance}}"/>
+
+        <!-- Read by Obscura alone: shown under that engine only. -->
+        <CheckBox Margin="0,14,0,0" ToolTip="Orkeon:Tools:Browser:AllowPrivateNetwork"
+                  Visibility="{Binding Config.BrowserTools.IsObscura, Converter={StaticResource BooleanToVisibility}}"
+                  IsChecked="{Binding Config.BrowserTools.AllowPrivateNetwork}"
+                  Content="{Binding [Studio.Settings.BrowserAllowPrivateNetwork], Source={x:Static services:I18n.Instance}}"/>
+        <TextBlock Style="{StaticResource SwitchHint}"
+                   Visibility="{Binding Config.BrowserTools.IsObscura, Converter={StaticResource BooleanToVisibility}}"
+                   Text="{Binding [Studio.Settings.BrowserAllowPrivateNetworkHint], Source={x:Static services:I18n.Instance}}"/>
 
         <TextBlock Style="{StaticResource FieldLabel}" Margin="0,18,0,5"
                    Text="{Binding [Studio.Settings.BrowserProfileLabel], Source={x:Static services:I18n.Instance}}"/>

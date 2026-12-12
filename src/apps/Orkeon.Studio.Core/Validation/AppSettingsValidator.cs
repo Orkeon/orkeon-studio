@@ -485,7 +485,8 @@ public sealed class AppSettingsValidator
     /// refused; the former section alone is read, and said to be deprecated (<c>Engine</c> is not read
     /// there). A switch that reads as no boolean, a profile that is no text, and a default profile the
     /// browser refuses when an agent acts (forbidden, a name or a missing folder under Chromium, any
-    /// named one under Safari) are warnings.
+    /// named one under Safari or Obscura) are warnings. <c>Headless</c> under Obscura, which has no
+    /// window, is ignored by the run and earns nothing.
     /// </summary>
     private void ValidateBrowser(AppSettingsDocument document, List<ValidationMessage> messages)
     {
@@ -523,6 +524,16 @@ public sealed class AppSettingsValidator
                 ValidationCodes.InvalidFieldType,
                 $"'{sharedPath}' must be true or false: the run ignores this value and reads it as false, no browser shared.",
                 sharedPath));
+        }
+
+        // AllowPrivateNetwork likewise: a value that is no boolean is read as false.
+        var privateNetworkPath = browser.KeyPath("AllowPrivateNetwork");
+        if (document.GetNode(privateNetworkPath) is not null && document.GetBoolean(privateNetworkPath) is null)
+        {
+            messages.Add(ValidationMessage.Warning(
+                ValidationCodes.InvalidFieldType,
+                $"'{privateNetworkPath}' must be true or false: the run ignores this value and reads it as false, private addresses refused.",
+                privateNetworkPath));
         }
 
         // A profile that is no text (an object, a list) is no value to the configuration: the disposable one is used.
@@ -576,11 +587,11 @@ public sealed class AppSettingsValidator
         }
 
         // A profile the engine refuses fails the agent's first browser action, not the run's start:
-        // Safari's policy refuses it before any browser starts, Chromium when it opens the folder.
+        // Safari's and Obscura's policy refuses it before any browser starts, Chromium when it opens the folder.
         if (browser.Profile is { } profile && BrowserToolsSection.NormalizeProfile(profile) is not null)
         {
-            var refusal = string.Equals(engine, BrowserToolsSection.SafariEngine, StringComparison.OrdinalIgnoreCase)
-                ? $"Safari runs on the disposable profile only: the browser refuses '{profile}' at the agent's first action. Leave the profile blank."
+            var refusal = BrowserToolsSection.TakesDisposableProfileOnly(engine)
+                ? $"{(string.Equals(engine, BrowserToolsSection.SafariEngine, StringComparison.OrdinalIgnoreCase) ? "Safari" : "Obscura")} runs on the disposable profile only: the browser refuses '{profile}' at the agent's first action. Leave the profile blank."
                 : !BrowserToolsSection.ChromiumEngines.Contains(engine, StringComparer.OrdinalIgnoreCase)
                     ? null
                     : !Path.IsPathRooted(profile)
