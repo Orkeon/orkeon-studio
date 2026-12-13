@@ -217,7 +217,7 @@ public sealed class TeamsScreenTests : IDisposable
     {
         var veille = Team("veille", "Veille", ranDaysAgo: 1);
         Team("rapport", "Rapport", ranDaysAgo: 2);
-        var undoDelay = new ManualUiDelay();
+        var undoDelay = new FakeUiDelay();
         var screen = Screen(undoDelay: undoDelay);
         var changed = new List<string>();
         screen.ArchiveChanged += (_, e) => changed.AddRange(e.Paths);
@@ -246,7 +246,7 @@ public sealed class TeamsScreenTests : IDisposable
     {
         var veille = Team("veille", "Veille", ranDaysAgo: 1);
         var rapport = Team("rapport", "Rapport", ranDaysAgo: 2);
-        var undoDelay = new ManualUiDelay();
+        var undoDelay = new FakeUiDelay();
         var screen = Screen(undoDelay: undoDelay);
 
         await screen.Cards.Single(card => card.Slug == "veille").ArchiveCommand.ExecuteAsync();
@@ -345,7 +345,7 @@ public sealed class TeamsScreenTests : IDisposable
             File.WriteAllText(Path.Combine(team, "crew", "config.yaml"), $"name: {slug}\n");
         }
 
-        var screen = Screen(processes: new FakeProcessLauncher(), shellOpener: new RecordingShellOpener());
+        var screen = Screen(processes: new FakeProcessLauncher(), shellOpener: new FakeShellOpener());
         screen.RecordScheduleState(Path.Combine(TeamsRoot, "veille"), TeamScheduleState.Absent);
         screen.RecordScheduleState(Path.Combine(TeamsRoot, "ancienne"), TeamScheduleState.Absent);
         var active = Assert.Single(screen.Teams);
@@ -487,7 +487,7 @@ public sealed class TeamsScreenTests : IDisposable
         var ancienne = Team("ancienne", "Ancienne", ranDaysAgo: 90);
         var oubliee = Team("oubliee", "Oubliée", ranDaysAgo: 61);
         Team("recente", "Récente", ranDaysAgo: 5);
-        var undoDelay = new ManualUiDelay();
+        var undoDelay = new FakeUiDelay();
         var screen = Screen(undoDelay: undoDelay);
         var changed = new List<string>();
         screen.ArchiveChanged += (_, e) => changed.Add(string.Join("|", e.Paths));
@@ -516,7 +516,7 @@ public sealed class TeamsScreenTests : IDisposable
         var ancienne = Team("ancienne", "Ancienne", ranDaysAgo: 90);
         var oubliee = Team("oubliee", "Oubliée", ranDaysAgo: 61);
         var screen = Screen(
-            undoDelay: new ManualUiDelay(),
+            undoDelay: new FakeUiDelay(),
             activityOf: path => path == ancienne ? TeamActivity.Running : TeamActivity.None);
 
         screen.ArchiveSuggestedCommand.Execute(null);
@@ -616,7 +616,7 @@ public sealed class TeamsScreenTests : IDisposable
         Team("ancienne", ranDaysAgo: 90);
         Team("veille", ranDaysAgo: 1);
         var rapport = Team("rapport", ranDaysAgo: 2);
-        var undoDelay = new ManualUiDelay();
+        var undoDelay = new FakeUiDelay();
         var screen = Screen(undoDelay: undoDelay);
         Assert.True(screen.HasArchiveSuggestion);
 
@@ -649,7 +649,7 @@ public sealed class TeamsScreenTests : IDisposable
         var veille = Team("veille", "Veille", schedule: "daily@07:30");
         var processes = new FakeProcessLauncher();
         processes.OutputToEmit.Add(Out("""{"v":2,"seq":1,"ts":"t","kind":"schedule.state","path":"p","state":"absent","reason":"not-installed","removed":true}"""));
-        var screen = Screen(undoDelay: new ManualUiDelay(), processes: processes);
+        var screen = Screen(undoDelay: new FakeUiDelay(), processes: processes);
 
         await Assert.Single(screen.Cards).StopScheduleAndArchiveCommand.ExecuteAsync();
 
@@ -860,8 +860,8 @@ public sealed class TeamsScreenTests : IDisposable
     {
         Team("ancienne", ranDaysAgo: 90);
         Team("rapport", ranDaysAgo: 1);
-        var chat = new ManualUiDelay();
-        var undo = new ManualUiDelay();
+        var chat = new FakeUiDelay();
+        var undo = new FakeUiDelay();
         var window = new MainWindowViewModel(
             new StudioServices
             {

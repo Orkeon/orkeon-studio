@@ -432,7 +432,7 @@ public sealed class EmailCliClientTests
     public async Task A_step_is_handed_over_while_the_verb_still_waits_and_the_pasted_address_goes_to_its_standard_input()
     {
         // The child speaks its address, then lives until it is answered: a sign-in is a conversation.
-        var launcher = new ConversingProcessLauncher { Reply = line => line == Redirect ? [CompletedLine(2, "perso")] : [] };
+        var launcher = new FakeConversingProcessLauncher { Reply = line => line == Redirect ? [CompletedLine(2, "perso")] : [] };
         launcher.Opening.Add(AuthorizationLine);
         var steps = new List<EmailLoginStep>();
         var input = new EmailLoginInput();
@@ -460,7 +460,7 @@ public sealed class EmailCliClientTests
     public async Task An_address_the_verb_rejects_is_a_step_with_its_sentence_and_the_sign_in_goes_on()
     {
         const string NoCode = "The pasted address carries no authorization code: it may be cut short.";
-        var launcher = new ConversingProcessLauncher
+        var launcher = new FakeConversingProcessLauncher
         {
             Reply = line => line == Redirect ? [CompletedLine(3, "perso")] : [RejectedLine(2, NoCode)],
         };

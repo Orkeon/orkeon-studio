@@ -12,14 +12,14 @@ namespace Orkeon.Tests.Shared.Timing;
 /// may read the clock or arm another timer. A wait released by <see cref="Advance"/> resumes
 /// asynchronously — await the task of the call before asserting what it did.
 /// </remarks>
-public sealed class ManualTimeProvider : TimeProvider
+public sealed class FakeTimeProvider : TimeProvider
 {
     private readonly object _gate = new();
     private readonly List<ManualTimer> _timers = [];
     private DateTimeOffset _now;
 
     /// <summary>A clock set at <paramref name="start"/>; 2026-10-01 09:00 UTC when none is given.</summary>
-    public ManualTimeProvider(DateTimeOffset? start = null)
+    public FakeTimeProvider(DateTimeOffset? start = null)
     {
         Start = start ?? new DateTimeOffset(2026, 10, 1, 9, 0, 0, TimeSpan.Zero);
         _now = Start;
@@ -113,7 +113,7 @@ public sealed class ManualTimeProvider : TimeProvider
         }
     }
 
-    private sealed class ManualTimer(ManualTimeProvider owner, TimerCallback callback, object? state) : ITimer
+    private sealed class ManualTimer(FakeTimeProvider owner, TimerCallback callback, object? state) : ITimer
     {
         public DateTimeOffset? DueAt { get; set; }
 

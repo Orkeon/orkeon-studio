@@ -24,9 +24,9 @@ public sealed class UseCaseClientTests
     }
 
     /// <summary>A session child that opens, then answers every query with <paramref name="answer"/>.</summary>
-    private static ConversingProcessLauncher Session(Func<string, string, IEnumerable<string>> answer)
+    private static FakeConversingProcessLauncher Session(Func<string, string, IEnumerable<string>> answer)
     {
-        var processes = new ConversingProcessLauncher
+        var processes = new FakeConversingProcessLauncher
         {
             Reply = line => answer(UseCaseLines.CorrelationIdOf(line), UseCaseLines.TextOf(line)),
         };
@@ -217,7 +217,7 @@ public sealed class UseCaseClientTests
     public async Task A_session_that_never_opens_is_not_reopened_by_every_query()
     {
         // An engine older than STUDIO-38: no session mode, a refusal on stderr, exit 1.
-        var processes = new ConversingProcessLauncher { StaysOpen = false, ExitCode = 1 };
+        var processes = new FakeConversingProcessLauncher { StaysOpen = false, ExitCode = 1 };
         processes.OpeningErrors.Add("Verb 'usecases' is not recognized.");
         using var client = new UseCaseClient(processes, Locator());
 

@@ -72,7 +72,7 @@ public sealed class MainWindowViewModelTests
         // import, the trial and My teams fell back to the fixed path on their own.
         var window = MainWindowViewModel.CreateForCurrentMachine(
             new FakePathPicker(),
-            new QueuedUiDispatcher(),
+            new FakeUiDispatcher(),
             new StudioServices { ProfileStore = new InMemoryModelProfileStore(), BalanceProbe = new FakeProviderBalanceProbe() },
             new StudioUiPreferences { InitialStudio = StudioSettings.Default with { TeamsRoot = "/elsewhere/teams" } },
             teamsRootArgument: "/shortcut/teams",
@@ -95,7 +95,7 @@ public sealed class MainWindowViewModelTests
     public void Without_the_variable_the_option_wins_then_the_preference_then_the_default()
     {
         var option = MainWindowViewModel.CreateForCurrentMachine(
-            new FakePathPicker(), new QueuedUiDispatcher(),
+            new FakePathPicker(), new FakeUiDispatcher(),
             new StudioServices { ProfileStore = new InMemoryModelProfileStore(), BalanceProbe = new FakeProviderBalanceProbe() },
             new StudioUiPreferences { InitialStudio = StudioSettings.Default with { TeamsRoot = WorkshopTeams } },
             teamsRootArgument: Path.Combine(Path.GetTempPath(), "orkeon-shortcut", "teams"),
@@ -104,7 +104,7 @@ public sealed class MainWindowViewModelTests
         Assert.Equal(option.TeamsRoot.Path, option.Teams.TeamsRoot);
 
         var preference = MainWindowViewModel.CreateForCurrentMachine(
-            new FakePathPicker(), new QueuedUiDispatcher(),
+            new FakePathPicker(), new FakeUiDispatcher(),
             new StudioServices { ProfileStore = new InMemoryModelProfileStore(), BalanceProbe = new FakeProviderBalanceProbe() },
             new StudioUiPreferences { InitialStudio = StudioSettings.Default with { TeamsRoot = WorkshopTeams } },
             environment: Variable(null));
@@ -113,7 +113,7 @@ public sealed class MainWindowViewModelTests
         Assert.True(preference.Settings.Studio.CanChangeTeamsRoot);
 
         var nothing = MainWindowViewModel.CreateForCurrentMachine(
-            new FakePathPicker(), new QueuedUiDispatcher(),
+            new FakePathPicker(), new FakeUiDispatcher(),
             new StudioServices { ProfileStore = new InMemoryModelProfileStore(), BalanceProbe = new FakeProviderBalanceProbe() },
             environment: Variable(null));
         Assert.Equal(TeamsRootSource.Default, nothing.TeamsRoot.Source);

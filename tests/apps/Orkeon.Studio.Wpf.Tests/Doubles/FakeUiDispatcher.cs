@@ -8,7 +8,7 @@ namespace Orkeon.Studio.Wpf.Tests.Doubles;
 /// and not a call. It shows what <see cref="ImmediateUiDispatcher"/> hides: the continuation
 /// of an await can run before the posts made ahead of it have landed.
 /// </summary>
-public sealed class QueuedUiDispatcher : IUiDispatcher
+public sealed class FakeUiDispatcher : IUiDispatcher
 {
     private readonly Queue<Action> _queue = new();
 

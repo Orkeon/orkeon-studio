@@ -71,8 +71,8 @@ public sealed class DriveSectionViewModelTests
         public ScriptedOrkeonCli Cli { get; init; } = new();
         public FakeApiKeyStore Keys { get; } = new();
         public StubTimeProvider Clock { get; } = new();
-        public ManualUiTicker Ticker { get; } = new();
-        public RecordingBrowserOpener Browser { get; } = new();
+        public FakeUiTicker Ticker { get; } = new();
+        public FakeBrowserOpener Browser { get; } = new();
         public InMemoryClipboardService Clipboard { get; } = new();
         public int Changes { get; set; }
 

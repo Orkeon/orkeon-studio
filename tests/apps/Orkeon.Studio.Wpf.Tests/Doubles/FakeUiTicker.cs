@@ -6,7 +6,7 @@ namespace Orkeon.Studio.Wpf.Tests.Doubles;
 /// An <see cref="IUiTicker"/> that beats only when the test says so: <see cref="Tick"/> is one
 /// second passing on screen, with no timer and no sleep behind it.
 /// </summary>
-public sealed class ManualUiTicker : IUiTicker
+public sealed class FakeUiTicker : IUiTicker
 {
     private Action? _tick;
 

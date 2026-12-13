@@ -7,7 +7,7 @@ namespace Orkeon.Studio.Wpf.Tests.Doubles;
 /// every callback on the way in, so there is never a pause to supersede — and «the CLI is asked
 /// once the typing stops, not once per key» is exactly a pause being superseded.
 /// </summary>
-public sealed class ManualUiDelay : IUiDelay
+public sealed class FakeUiDelay : IUiDelay
 {
     private readonly List<Action> _pending = [];
 

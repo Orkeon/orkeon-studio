@@ -146,7 +146,7 @@ public sealed class DiagnosticActionsTests
     {
         // UX lot 04 (043-063, 065): the danger banner alone, it says to install the engine, and
         // the « How to install » button opens the release-binary page.
-        var browser = new RecordingBrowserOpener();
+        var browser = new FakeBrowserOpener();
         var diagnostic = new DiagnosticViewModel(new OrkeonProcessRunner(
             new FakeProcessLauncher(), new OrkeonBinaryLocator(new FakeExecutableProbe())), browser: browser);
 
@@ -163,7 +163,7 @@ public sealed class DiagnosticActionsTests
     [Fact]
     public void The_install_guide_opens_the_french_page_in_french()
     {
-        var browser = new RecordingBrowserOpener();
+        var browser = new FakeBrowserOpener();
         var runner = new OrkeonProcessRunner(new FakeProcessLauncher(), new OrkeonBinaryLocator(new FakeExecutableProbe()));
         var diagnostic = new DiagnosticViewModel(runner, strings: new FakeResxStudioStrings("fr", "fr"), browser: browser);
 
@@ -176,7 +176,7 @@ public sealed class DiagnosticActionsTests
     [Fact]
     public void The_install_guide_opens_only_an_https_page_in_the_browser()
     {
-        var browser = new RecordingBrowserOpener();
+        var browser = new FakeBrowserOpener();
         var page = new Uri("https://example.org/install");
         var runner = new OrkeonProcessRunner(new FakeProcessLauncher(), new OrkeonBinaryLocator(new FakeExecutableProbe()));
 

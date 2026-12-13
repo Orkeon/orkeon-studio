@@ -2044,7 +2044,7 @@ public partial class CreateTeamWizardTests
     [Fact]
     public async Task The_fill_step_asks_once_the_folders_are_confirmed_and_opens_each_held_folder()
     {
-        var opener = new RecordingShellOpener();
+        var opener = new FakeShellOpener();
         var watch = new FakeFolderWatch();
         const string inpdf = "/ws/.orkeon/forge/veille/folders/inpdf";
         const string outmd = "/ws/.orkeon/forge/veille/folders/outmd";
@@ -2970,7 +2970,7 @@ public partial class CreateTeamWizardTests
         var promoted = Path.Combine(root, "veille-docs");
         try
         {
-            var opener = new RecordingShellOpener();
+            var opener = new FakeShellOpener();
             var (vm, processes, _) = Build(teamsRoot: root, shellOpener: opener);
             Assert.True(vm.HasShellOpener);
             Assert.False(vm.CanOpenFolder);
@@ -3013,7 +3013,7 @@ public partial class CreateTeamWizardTests
         var (root, teamDir, sessionDir) = await WriteReopenableTeam("""["/data/docs:/docs:ro"]""");
         try
         {
-            var opener = new RecordingShellOpener();
+            var opener = new FakeShellOpener();
             var (vm, processes, _) = Build(teamsRoot: Path.Combine(root, "teams"), shellOpener: opener);
             processes.NextRuns.Enqueue(FoundStream(sessionDir, teamDir));
             processes.OutputToEmit.Add(Out("""{"v":2,"seq":1,"ts":"t","kind":"session.finished","status":"ready","exitCode":0}"""));
@@ -3034,7 +3034,7 @@ public partial class CreateTeamWizardTests
     [Fact]
     public void Without_a_session_there_is_no_folder_to_open()
     {
-        var opener = new RecordingShellOpener();
+        var opener = new FakeShellOpener();
         var (vm, _, _) = Build(shellOpener: opener);
         FillStepOne(vm);
 
@@ -3901,7 +3901,7 @@ public partial class CreateTeamWizardTests
         var (root, teamDir, sessionDir) = await WriteOrphanTeam();
         try
         {
-            var ui = new QueuedUiDispatcher();
+            var ui = new FakeUiDispatcher();
             var (vm, processes, _) = Build(teamsRoot: Path.Combine(root, "teams"), dispatcher: ui);
             processes.WhileRunning = () => WriteRebuiltSession(sessionDir, teamDir);
             processes.OutputToEmit.AddRange(RebuiltStream(sessionDir, teamDir));

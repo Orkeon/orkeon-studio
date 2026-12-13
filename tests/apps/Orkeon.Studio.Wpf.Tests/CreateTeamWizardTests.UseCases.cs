@@ -79,7 +79,7 @@ public partial class CreateTeamWizardTests
     private static CreateTeamViewModel WizardWithGallery(
         FakeUseCaseCli cli,
         string language = "fr",
-        ManualUiDelay? delay = null,
+        FakeUiDelay? delay = null,
         bool cliInstalled = true,
         Func<string>? uiLanguage = null,
         IStudioStrings? strings = null)
@@ -378,7 +378,7 @@ public partial class CreateTeamWizardTests
         var cli = UseCaseCli();
         // As the CLI answers by terms: every sheet sharing a term, each with every term it shares.
         cli.Answer = _ => [new FakeUseCaseResult("03-email-pipeline", "terms", "trier", "mes"), new FakeUseCaseResult("06-competitive-intelligence", "terms", "mes")];
-        var delay = new ManualUiDelay();
+        var delay = new FakeUiDelay();
         var vm = WizardWithGallery(cli, delay: delay);
         await vm.Gallery.LoadAsync(TestContext.Current.CancellationToken);
 
