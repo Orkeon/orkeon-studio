@@ -4,13 +4,17 @@ All notable changes to Orkeon Studio are recorded here. Breaking changes come fi
 
 ## Unreleased
 
-Built against Orkeon `main` at `30be071a8` (untagged), from packs of that commit in `dev-feed/`.
+Built against Orkeon `main` at `7e22d6fb2` (untagged), from packs of that commit in `dev-feed/`.
 
 ### Changed
 
 - **The forge is now a library on the engine's side** (Orkeon [#526](https://github.com/Orkeon/orkeon/issues/526)): Orkeon moves the forge and the use-case gallery out of the `orkeon` tool into `Orkeon.Forge`. `orkeon forge` and `orkeon usecases` keep their verbs, options and exit codes, and every file the forge touches now goes through Orkeon's virtual file system; a team folder, a workspace or a read folder behind a junction or link to another drive is still reached, and a settings file copied into a promoted team keeps its owner-only permissions on Linux ([#529](https://github.com/Orkeon/orkeon/issues/529), [#528](https://github.com/Orkeon/orkeon/issues/528)). The drift tests read the forge's sources at their new place.
 - **The forge says more of its refusals on its event stream** (Orkeon [#529](https://github.com/Orkeon/orkeon/issues/529), [#531](https://github.com/Orkeon/orkeon/issues/531), [#532](https://github.com/Orkeon/orkeon/issues/532)): a refusal of a cycle, a resume, a promotion or a reopen that was only written on stderr is now an `error` event then `session.finished`, so the « create a team » step shows its « The engine refused to go on. » card, with the engine's code and sentence, where it showed the exit code and stderr. New codes come with it (`FORGE-PATH-OUTSIDE`, `FORGE-SESSION-UNKNOWN`, `FORGE-REQUEST-INVALID`, `FORGE-REPHRASE-FAILED`), shown as the engine writes them; a failed rephrase is now an `error` line and exit 2, which the rephrase button already reads. The gallery's import messages may now end with an `orkeon usecases` hint.
 - **The forge's event kinds and codes are the engine's constants**: the event kinds Studio reads are `Orkeon.Constants.Protocol.ForgeEventKinds`, a kind the engine adds failing a test until Studio declares it, and the error and warning codes are `Orkeon.Constants.Protocol.ForgeErrorCodes` (Orkeon [#532](https://github.com/Orkeon/orkeon/issues/532)). The forge now writes its events through those kind constants rather than literals ([#530](https://github.com/Orkeon/orkeon/issues/530)), and the drift tests look for them so.
+
+### Added
+
+- **Obscura in the Browser tab** (Orkeon [#549](https://github.com/Orkeon/orkeon/issues/549)): the engine picker offers `obscura`, Orkeon's experimental headless engine, which you install yourself (0.2.9 or later). Orkeon verifies it under Linux only. Obscura has no window and the run ignores `Headless` under it: in Settings the headless switch reads as on and cannot be changed. It runs on a fresh profile only: a profile the file names is a warning (`STUDIO-BROWSER-PROFILE`), as under Safari, and Settings greys the profile box out. A new switch writes `AllowPrivateNetwork`, which lets Obscura load loopback, private and link-local addresses; it is off by default, and a value that reads as no boolean is a warning. The host's URL policy (`Security:Url`), which Studio does not edit, still refuses such an address as a page to open. Settings shows the switch under Obscura, or while the file still turns it on; the Terminal.Gui Config app always shows it. Orkeon's host API additions of the same commit ([#544](https://github.com/Orkeon/orkeon/issues/544)–[#547](https://github.com/Orkeon/orkeon/issues/547), [#551](https://github.com/Orkeon/orkeon/issues/551)) change nothing Studio writes or reads.
 
 ### Security
 

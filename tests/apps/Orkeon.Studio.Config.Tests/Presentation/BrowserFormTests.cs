@@ -44,8 +44,8 @@ public sealed class BrowserFormTests
         var form = new BrowserForm();
         form.LoadFrom(document);
 
-        Assert.Equal(["firefox", "chrome", "edge", "brave", "safari", "opera"], form.EngineChoices);
-        Assert.Equal(5, form.EngineChoiceIndex);
+        Assert.Equal(["firefox", "chrome", "edge", "brave", "safari", "obscura", "opera"], form.EngineChoices);
+        Assert.Equal(6, form.EngineChoiceIndex);
         Assert.Empty(form.ApplyTo(document));
         Assert.Equal("opera", document.GetString("Orkeon:Tools:Browser:Engine"));
     }
@@ -171,6 +171,8 @@ public sealed class BrowserFormProfileLifetimeTests
     [InlineData("""{ "Orkeon": { "Tools": { "Browser": { "Profile": "  agents  ", "Lifetime": "host" } } } }""")]
     [InlineData("""{ "Orkeon": { "Tools": { "Browser": { "Lifetime": "run", "SharedInstance": false } } } }""")]
     [InlineData("""{ "Orkeon": { "Tools": { "Browser": { "SharedInstance": "false" } } } }""")]
+    [InlineData("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura", "AllowPrivateNetwork": false } } } }""")]
+    [InlineData("""{ "Orkeon": { "Tools": { "Firefox": { "AllowPrivateNetwork": true } } } }""")]
     [InlineData("""{ "Orkeon": { "Tools": { "Firefox": { "Profile": "disposable", "Lifetime": "Host", "SharedInstance": true } } } }""")]
     public void An_untouched_form_leaves_the_file_as_it_was(string json)
     {
@@ -211,9 +213,61 @@ public sealed class BrowserFormProfileLifetimeTests
         Assert.Null(document.GetNode("Orkeon:Tools:Browser"));
     }
 
+    [Fact]
+    public void The_private_network_switch_writes_true_and_off_removes_the_key()
+    {
+        var document = AppSettingsDocument.Parse("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura" } } } }""");
+        var form = new BrowserForm();
+        form.LoadFrom(document);
+        Assert.Null(form.AllowPrivateNetwork);
+
+        form.AllowPrivateNetwork = true;
+        Assert.Empty(form.ApplyTo(document));
+        Assert.True(document.GetBoolean("Orkeon:Tools:Browser:AllowPrivateNetwork"));
+
+        form.LoadFrom(document);
+        Assert.True(form.AllowPrivateNetwork);
+        form.AllowPrivateNetwork = false;
+        Assert.Empty(form.ApplyTo(document));
+        Assert.Null(document.GetNode("Orkeon:Tools:Browser:AllowPrivateNetwork"));
+        Assert.Equal("obscura", document.GetString("Orkeon:Tools:Browser:Engine"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Obscura_with_headless_either_way_is_no_refusal(bool headless)
+    {
+        var document = AppSettingsDocument.CreateEmpty();
+        var form = new BrowserForm();
+        form.LoadFrom(document);
+        form.Engine = "obscura";
+        form.Headless = headless;
+
+        Assert.Empty(form.ApplyTo(document));
+        Assert.Equal("obscura", document.GetString("Orkeon:Tools:Browser:Engine"));
+        Assert.Equal(headless ? true : null, document.GetBoolean("Orkeon:Tools:Browser:Headless"));
+    }
+
+    [Fact]
+    public void A_private_network_switch_under_the_former_section_is_read_there_and_turned_off_in_the_new_one()
+    {
+        var document = AppSettingsDocument.Parse("""{ "Orkeon": { "Tools": { "Firefox": { "AllowPrivateNetwork": true, "Headless": true } } } }""");
+        var form = new BrowserForm();
+        form.LoadFrom(document);
+        Assert.True(form.AllowPrivateNetwork);
+
+        form.AllowPrivateNetwork = false;
+        Assert.Empty(form.ApplyTo(document));
+        Assert.Null(document.GetNode("Orkeon:Tools:Firefox"));
+        Assert.Null(document.GetNode("Orkeon:Tools:Browser:AllowPrivateNetwork"));
+        Assert.True(document.GetBoolean("Orkeon:Tools:Browser:Headless"));
+    }
+
     [Theory]
     [InlineData("SharedInstance")]
     [InlineData("Headless")]
+    [InlineData("AllowPrivateNetwork")]
     public void An_unreadable_switch_cleared_to_unset_removes_the_value(string key)
     {
         var document = AppSettingsDocument.Parse($$"""{ "Orkeon": { "Tools": { "Browser": { "{{key}}": "yes", "Engine": "edge" } } } }""");
@@ -222,6 +276,7 @@ public sealed class BrowserFormProfileLifetimeTests
 
         form.SharedInstanceAsWritten = null;
         form.HeadlessAsWritten = null;
+        form.AllowPrivateNetworkAsWritten = null;
         Assert.Empty(form.ApplyTo(document));
         Assert.Null(document.GetNode($"Orkeon:Tools:Browser:{key}"));
         Assert.Equal("edge", document.GetString("Orkeon:Tools:Browser:Engine"));

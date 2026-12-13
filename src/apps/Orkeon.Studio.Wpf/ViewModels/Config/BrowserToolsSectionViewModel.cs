@@ -6,8 +6,8 @@ namespace Orkeon.Studio.Wpf.ViewModels.Config;
 /// <summary>
 /// The <c>Orkeon:Tools:Browser</c> form of the Browser tab (expert, Orkeon #440): the browser the
 /// <c>browser</c> tool drives, whether it shows a window, the profile it starts on, whether it stays
-/// open from one task to the next (<c>Lifetime</c>) and whether agents working at once share it
-/// (<c>SharedInstance</c>). The runtime's defaults are written as no key at all; a change moves a lone former <c>Orkeon:Tools:Firefox</c> section under
+/// open from one task to the next (<c>Lifetime</c>), whether agents working at once share it
+/// (<c>SharedInstance</c>) and whether Obscura may load private addresses (<c>AllowPrivateNetwork</c>). The runtime's defaults are written as no key at all; a change moves a lone former <c>Orkeon:Tools:Firefox</c> section under
 /// the new name first, so the file never holds the two the run refuses together.
 /// </summary>
 public sealed class BrowserToolsSectionViewModel : DocumentSectionViewModel
@@ -44,6 +44,7 @@ public sealed class BrowserToolsSectionViewModel : DocumentSectionViewModel
         "edge" => "Edge",
         "brave" => "Brave",
         "safari" => "Safari",
+        "obscura" => "Obscura",
         _ => engine,
     };
 
@@ -91,10 +92,13 @@ public sealed class BrowserToolsSectionViewModel : DocumentSectionViewModel
         });
     }
 
-    /// <summary>Whether the browser starts without a window; off (the default) removes the key.</summary>
+    /// <summary>
+    /// Whether the browser starts without a window; off (the default) removes the key. Under Obscura,
+    /// which has no window, it reads as on whatever the file says, and the run ignores the key.
+    /// </summary>
     public bool Headless
     {
-        get => Section.Headless ?? false;
+        get => IsHeadlessOnly || (Section.Headless ?? false);
         set => SetValue(Headless, value, v => Section.Headless = v);
     }
 
@@ -132,6 +136,16 @@ public sealed class BrowserToolsSectionViewModel : DocumentSectionViewModel
         set => SetValue(KeepsBrowserOpen, value, v => Section.Lifetime = v ? BrowserToolsSection.HostLifetime : null);
     }
 
+    /// <summary>
+    /// Whether Obscura may load loopback, private and link-local addresses; off (the default) removes the
+    /// key. The other engines ignore it, and the tab shows it under Obscura alone.
+    /// </summary>
+    public bool AllowPrivateNetwork
+    {
+        get => Section.AllowPrivateNetwork ?? false;
+        set => SetValue(AllowPrivateNetwork, value, v => Section.AllowPrivateNetwork = v);
+    }
+
     /// <summary>Whether agents working at the same time share one browser per profile; off (the default) removes the key.</summary>
     public bool SharedInstance
     {
@@ -147,10 +161,10 @@ public sealed class BrowserToolsSectionViewModel : DocumentSectionViewModel
         Section.Lifetime is { } lifetime && !BrowserToolsSection.Lifetimes.Contains(lifetime, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Whether the profile can be edited: always, but under Safari, which runs on the disposable
-    /// profile alone; a profile the file still names stays editable there, to clear it.
+    /// Whether the profile can be edited: always, but under Safari and Obscura, which run on the
+    /// disposable profile alone; a profile the file still names stays editable there, to clear it.
     /// </summary>
-    public bool CanEditProfile => !IsSafari || Profile.Length > 0;
+    public bool CanEditProfile => !BrowserToolsSection.TakesDisposableProfileOnly(Section.EffectiveEngine) || Profile.Length > 0;
 
     /// <summary>Removes a lifetime the runtime does not know: the browser then closes with each task, the default.</summary>
     public void RemoveLifetime()
@@ -166,10 +180,23 @@ public sealed class BrowserToolsSectionViewModel : DocumentSectionViewModel
     public bool CanRunHeadless => !IsSafari;
 
     /// <summary>
-    /// Whether the switch can be used: always under an engine that runs headless, and under Safari
-    /// while the file still turns it on, so the refused pair can be undone from here.
+    /// Whether the switch can be used: always under an engine that runs with or without a window,
+    /// under Safari while the file still turns it on, so the refused pair can be undone from here,
+    /// and never under Obscura, which has no window.
     /// </summary>
-    public bool CanToggleHeadless => CanRunHeadless || Headless;
+    public bool CanToggleHeadless => !IsHeadlessOnly && (CanRunHeadless || Headless);
+
+    /// <summary>Whether the engine has no window at all, so that the run ignores <c>Headless</c>: Obscura.</summary>
+    public bool IsHeadlessOnly => BrowserToolsSection.IsHeadlessOnly(Section.EffectiveEngine);
+
+    /// <summary>
+    /// Whether the private-network switch shows: under Obscura, the one engine that reads it, and under
+    /// any other while the file still turns it on, so a value left behind can be seen and cleared.
+    /// </summary>
+    public bool ShowsAllowPrivateNetwork => IsObscura || AllowPrivateNetwork;
+
+    /// <summary>Whether the engine is Obscura, which has no window and runs on the disposable profile alone.</summary>
+    public bool IsObscura => string.Equals(Section.EffectiveEngine, BrowserToolsSection.ObscuraEngine, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Whether the engine is Safari, which runs on macOS alone and always with a window.</summary>
     public bool IsSafari => string.Equals(Section.EffectiveEngine, BrowserToolsSection.SafariEngine, StringComparison.OrdinalIgnoreCase);
@@ -216,7 +243,8 @@ public sealed class BrowserToolsSectionViewModel : DocumentSectionViewModel
 
         OnPropertiesChanged(nameof(Exists), nameof(Engine), nameof(EngineChoices), nameof(Headless), nameof(IsSafari),
             nameof(CanRunHeadless), nameof(CanToggleHeadless), nameof(UsesLegacySection), nameof(HasBothSections),
-            nameof(Profile), nameof(KeepsBrowserOpen), nameof(SharedInstance), nameof(HasUnknownLifetime), nameof(CanEditProfile));
+            nameof(Profile), nameof(KeepsBrowserOpen), nameof(SharedInstance), nameof(HasUnknownLifetime), nameof(CanEditProfile),
+            nameof(IsObscura), nameof(IsHeadlessOnly), nameof(AllowPrivateNetwork), nameof(ShowsAllowPrivateNetwork));
     }
 }
 

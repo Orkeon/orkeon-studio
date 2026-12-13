@@ -436,7 +436,7 @@ public sealed class BrowserToolsSectionViewModelTests
         Assert.True(section.IsSafari);
         Assert.False(section.CanRunHeadless);
         Assert.Equal("Safari", BrowserToolsSectionViewModel.EngineLabel(section.Engine));
-        Assert.Equal(["firefox", "chrome", "edge", "brave", "safari"], BrowserToolsSectionViewModel.Engines);
+        Assert.Equal(["firefox", "chrome", "edge", "brave", "safari", "obscura"], BrowserToolsSectionViewModel.Engines);
     }
 
     [Fact]
@@ -482,12 +482,87 @@ public sealed class BrowserToolsSectionViewModelTests
     }
 
     [Fact]
+    public void Under_obscura_the_headless_switch_reads_on_and_cannot_be_used_and_the_file_is_left_as_is()
+    {
+        var (section, document, changes) = Build("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura" } } } }""");
+
+        Assert.True(section.IsObscura);
+        Assert.False(section.IsSafari);
+        Assert.Equal("Obscura", BrowserToolsSectionViewModel.EngineLabel(section.Engine));
+        Assert.True(section.Headless);
+        Assert.False(section.CanToggleHeadless);
+        Assert.Null(document.GetNode("Orkeon:Tools:Browser:Headless"));
+        Assert.Equal(0, changes());
+    }
+
+    [Fact]
+    public void Leaving_obscura_gives_the_headless_switch_back_as_the_file_says_it()
+    {
+        var (on, _, _) = Build("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura", "Headless": true } } } }""");
+        on.Engine = "chrome";
+        Assert.True(on.Headless);
+        Assert.True(on.CanToggleHeadless);
+
+        var (section, _, _) = Build("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura" } } } }""");
+        var raised = new List<string?>();
+        section.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        section.Engine = "chrome";
+
+        Assert.False(section.IsObscura);
+        Assert.False(section.Headless);
+        Assert.True(section.CanToggleHeadless);
+        Assert.Contains(nameof(BrowserToolsSectionViewModel.IsObscura), raised);
+        Assert.Contains(nameof(BrowserToolsSectionViewModel.Headless), raised);
+    }
+
+    [Fact]
+    public void The_private_network_switch_writes_true_and_off_removes_the_key()
+    {
+        var (section, document, changes) = Build("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura" } } } }""");
+        Assert.False(section.AllowPrivateNetwork);
+
+        section.AllowPrivateNetwork = true;
+        Assert.True(document.GetBoolean("Orkeon:Tools:Browser:AllowPrivateNetwork"));
+
+        section.AllowPrivateNetwork = false;
+        Assert.Null(document.GetNode("Orkeon:Tools:Browser:AllowPrivateNetwork"));
+        Assert.Equal(2, changes());
+    }
+
+    [Fact]
+    public void The_private_network_switch_shows_under_obscura_and_under_another_engine_while_the_file_turns_it_on()
+    {
+        var (obscura, _, _) = Build("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura" } } } }""");
+        Assert.True(obscura.ShowsAllowPrivateNetwork);
+
+        var (firefox, _, _) = Build("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "firefox" } } } }""");
+        Assert.False(firefox.ShowsAllowPrivateNetwork);
+
+        var (left, document, _) = Build("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "chrome", "AllowPrivateNetwork": true } } } }""");
+        Assert.True(left.ShowsAllowPrivateNetwork);
+        left.AllowPrivateNetwork = false;
+        Assert.False(left.ShowsAllowPrivateNetwork);
+        Assert.Null(document.GetNode("Orkeon:Tools:Browser:AllowPrivateNetwork"));
+    }
+
+    [Fact]
+    public void Under_obscura_the_profile_is_editable_only_to_clear_one_written()
+    {
+        var (section, _, _) = Build("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura" } } } }""");
+        Assert.False(section.CanEditProfile);
+
+        var (named, _, _) = Build("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "obscura", "Profile": "agents" } } } }""");
+        Assert.True(named.CanEditProfile);
+    }
+
+    [Fact]
     public void An_unknown_engine_is_among_the_choices_and_the_choices_carry_product_names()
     {
         var (section, _, _) = Build("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "opera" } } } }""");
 
         Assert.Equal("opera", section.Engine);
-        Assert.Equal(["firefox", "chrome", "edge", "brave", "safari", "opera"], section.EngineChoices.Select(c => c.Id));
+        Assert.Equal(["firefox", "chrome", "edge", "brave", "safari", "obscura", "opera"], section.EngineChoices.Select(c => c.Id));
         Assert.Equal("Firefox", section.EngineChoices[0].Label);
         Assert.Equal("opera", section.EngineChoices[^1].Label);
     }
