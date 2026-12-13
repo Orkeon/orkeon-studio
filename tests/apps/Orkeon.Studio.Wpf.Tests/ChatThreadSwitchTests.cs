@@ -10,7 +10,7 @@ namespace Orkeon.Studio.Wpf.Tests;
 /// </summary>
 public sealed class ChatThreadSwitchTests
 {
-    private static ChatThreadViewModel Thread(ManualUiDelay delay, Func<string, bool>? askEngine = null, Func<string, string>? names = null)
+    private static ChatThreadViewModel Thread(FakeUiDelay delay, Func<string, bool>? askEngine = null, Func<string, string>? names = null)
     {
         var chat = new ChatThreadViewModel(strings: null, delay: delay);
         chat.Bind(() => [], () => "", () => [], () => null, askEngine ?? (_ => false), nameResolver: names);
@@ -26,7 +26,7 @@ public sealed class ChatThreadSwitchTests
     [Fact]
     public void ShouldLandTheBankAnswerInTheRunThread_WhenTheUserSwitchedToTheWizardMeanwhile()
     {
-        var delay = new ManualUiDelay();
+        var delay = new FakeUiDelay();
         var chat = Thread(delay);
         chat.SetContext(AssistantContext.WizardStep2);
         chat.AddAssistantTurn("Which folder?");
@@ -51,7 +51,7 @@ public sealed class ChatThreadSwitchTests
     [Fact]
     public void ShouldKeepTheRunThread_WhenTheWizardRestartsWhileRunIsOnShow()
     {
-        var delay = new ManualUiDelay();
+        var delay = new FakeUiDelay();
         var chat = Thread(delay);
         chat.StartSession();
         chat.AddAssistantTurn("Which folder?");
@@ -73,7 +73,7 @@ public sealed class ChatThreadSwitchTests
     {
         var asked = new List<string>();
         var chat = Thread(
-            new ManualUiDelay(),
+            new FakeUiDelay(),
             askEngine: said => { asked.Add(said); return true; },
             names: text => text.Replace("veilleur-tri", "Veilleur", StringComparison.Ordinal));
         chat.StartSession();

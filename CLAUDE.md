@@ -52,8 +52,8 @@ Native xUnit assertions only: no mocking framework and no fluent assertion libra
 
 - **Layout**: keep `src/apps/` and `tests/apps/`. Conformity tests read `../../../src/apps/Orkeon.Studio.Wpf`, and `Orkeon.Studio.Wpf.Tests` compiles `src/apps/Orkeon.Studio.Wpf/ViewModels/**/*.cs` by link: nothing under `ViewModels/` may reference a WPF type.
 - **Name collisions**: `Orkeon.Domain.Task` collides with `System.Threading.Tasks.Task`, and `Orkeon.Application` with WPF's `Application`: write the full name where both are visible.
-- **Comments** are English and unaccented (`scripts/check-comment-accents.py`); user-facing strings keep their accents and live in the `Resources/*.resx` catalogues.
-- **Docs**: a changed docs page is mirrored in `docs/fr/` in the same commit; a link to an Orkeon page is an absolute `https://github.com/Orkeon/orkeon/blob/main/...` URL.
+- **Comments** are English and unaccented (`scripts/check-comment-accents.py`); user-facing strings keep their accents; the WPF app's live in its `Resources/Strings*.resx` catalogues, the Terminal.Gui apps' in code.
+- **Docs**: a changed page is mirrored in French in the same commit: `docs/fr/` for `docs/`, the `<name>.fr.md` sibling for a root page (README, CONTRIBUTING, ...); a link to an Orkeon page is an absolute `https://github.com/Orkeon/orkeon/blob/main/...` URL.
 - **Commits** are in English, `type(scope): summary`.
 
 ## Architecture map
@@ -63,4 +63,5 @@ Native xUnit assertions only: no mocking framework and no fluent assertion libra
 - `src/apps/Orkeon.Studio.Wpf`: the WPF app; `net10.0-windows`, built by the Linux jobs too (`EnableWindowsTargeting`; the release's `package` job publishes it), and by the Windows job `build-wpf` of `ci.yml`.
 - `tests/apps/Orkeon.Studio.*.Tests`: one suite per project; `tests/shared/Orkeon.Studio.Tests.Shared`: shared fixtures (namespaces `Orkeon.Tests.Shared.*`) and `OrkeonSources`.
 - `scripts/`: `check-comment-accents.py`, `check-console-urls.py` (manual: lists or checks the API-key console links of the provider catalogue), `install-from-source.sh`/`.ps1` (installs Studio from a clone next to the CLI: packs Orkeon into the git-ignored `orkeon-feed/` at a dated version and restores through a `nuget.config` it writes, builds under `StudioBuildRoot`), `resolve-version.sh`/`.ps1` (copied from Orkeon: keep them in step).
-- Release: `.github/workflows/release.yml` on a `v*` tag; `scripts/package-studio.sh` (win-x64 zip, linux-x64 tar.gz), `scripts/build-msi.ps1` + `installers/msi/Package.wxs` (WiX v5, `.config/dotnet-tools.json`), `scripts/smoke-studio-{linux.sh,windows.ps1}`. See `docs/reference/release.md`.
+- Workflows besides `ci.yml` and `file-modes.yml`: `docs.yml` publishes `docs/` and the root `*.md` pages (not `CLAUDE.md`) to GitHub Pages (Jekyll turns relative `.md` links into `.html`: keep them relative); `codeql.yml` scans C#, the Python scripts and the workflows.
+- Release: `.github/workflows/release.yml` on a `v*` tag (a manual `workflow_dispatch` runs everything but the `release` job); `scripts/package-studio.sh` (win-x64 zip, linux-x64 tar.gz), `scripts/build-msi.ps1` + `installers/msi/Package.wxs` (WiX v5, `.config/dotnet-tools.json`), `scripts/smoke-studio-{linux.sh,windows.ps1}`. See `docs/reference/release.md`.

@@ -587,9 +587,9 @@ public sealed class ProviderBalanceTests
 
         public FakeApiKeyStore Keys { get; } = new();
 
-        public ManualUiTicker Ticker { get; } = new();
+        public FakeUiTicker Ticker { get; } = new();
 
-        public RecordingShellOpener Opener { get; } = new();
+        public FakeShellOpener Opener { get; } = new();
 
         public List<StudioSettings> Persisted { get; } = [];
 

@@ -5,7 +5,7 @@ namespace Orkeon.Studio.Core.Tests.Doubles;
 /// <see cref="Advance"/>: timers due by then fire, timestamps follow. It lets the probe's
 /// 30-second deadline and its elapsed-time report be exercised without waiting 30 seconds.
 /// </summary>
-public sealed class ManualTimeProvider : TimeProvider
+public sealed class FakeTimeProvider : TimeProvider
 {
     private readonly object _gate = new();
     private readonly List<ManualTimer> _timers = [];
@@ -48,7 +48,7 @@ public sealed class ManualTimeProvider : TimeProvider
             timer.Fire();
     }
 
-    private sealed class ManualTimer(ManualTimeProvider owner, TimerCallback callback, object? state) : ITimer
+    private sealed class ManualTimer(FakeTimeProvider owner, TimerCallback callback, object? state) : ITimer
     {
         public DateTimeOffset? DueAt { get; set; }
 

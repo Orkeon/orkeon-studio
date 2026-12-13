@@ -8,7 +8,7 @@ namespace Orkeon.Studio.Core.Tests.Doubles;
 /// while a session is a conversation. The child speaks its <see cref="Opening"/>, then answers
 /// each line written to it through <see cref="Reply"/>, and lives until its stdin is closed.
 /// </summary>
-public sealed class ConversingProcessLauncher : IProcessLauncher
+public sealed class FakeConversingProcessLauncher : IProcessLauncher
 {
     /// <summary>Every request received, in call order.</summary>
     public List<ProcessLaunchRequest> Requests { get; } = [];
@@ -88,7 +88,7 @@ public sealed class ConversingProcessLauncher : IProcessLauncher
 
     /// <summary>Answers each line on the spot, on the writer's thread — the order a real child keeps.</summary>
     private sealed class AnsweringWriter(
-        ConversingProcessLauncher owner,
+        FakeConversingProcessLauncher owner,
         Action<ProcessOutputLine>? onOutput,
         TaskCompletionSource ended) : IProcessInputWriter
     {

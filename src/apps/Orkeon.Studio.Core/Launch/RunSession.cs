@@ -57,9 +57,8 @@ public sealed class RunSession
     /// <param name="history">Where the launches are recorded; null keeps them in memory only.</param>
     /// <param name="teamsRoot">
     /// The teams directory whose teams a real run stamps with its date (STUDIO-31, D-05) — the
-    /// Launch tab's session passes it. Null stamps nothing: the Test screen's session is built
-    /// without it, a trial is a rehearsal, like its absent history; the terminal launcher too —
-    /// archiving and the last activity are Studio's notions.
+    /// Launch tab's session and the terminal launcher pass it. Null stamps nothing: the Test
+    /// screen's session is built without it, a trial is a rehearsal, like its absent history.
     /// </param>
     public RunSession(OrkeonProcessRunner runner, ILaunchHistoryStore? history = null, string? teamsRoot = null)
     {

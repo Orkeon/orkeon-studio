@@ -1920,7 +1920,7 @@ public sealed class LaunchScreenFacetsTests
     private static LaunchTabViewModel Build(
         FakeTargetProbe? targetProbe = null,
         FakeExecutableProbe? executables = null,
-        RecordingShellOpener? shellOpener = null,
+        FakeShellOpener? shellOpener = null,
         string[]? declaredMounts = null,
         FakeDirectoryProbe? directories = null)
         => new(new LaunchTabDependencies
@@ -2069,7 +2069,7 @@ public sealed class LaunchScreenFacetsTests
     public async Task Open_result_points_at_the_first_writable_mount_and_needs_a_finished_run()
     {
         var probe = new FakeTargetProbe().WithFile("/crews/team.yaml");
-        var opener = new RecordingShellOpener();
+        var opener = new FakeShellOpener();
         // The settings in force come from the declared list (Settings > Allowed folders) in
         // automatic settings mode: that is what the tab publishes to the mount panel.
         var tab = Build(probe, shellOpener: opener, declaredMounts: ["/srv/docs:/workspace:ro", "/srv/out:/output:rw"]);
@@ -2106,7 +2106,7 @@ public sealed class LaunchScreenFacetsTests
                 Mounts = ["./output:/output:rw", "./rapports:/rapports:rw", "./input:/workspace:ro"],
             });
             var probe = new FakeTargetProbe().WithDirectory(team).WithDirectory(Path.Combine(team, "agents"));
-            var opener = new RecordingShellOpener();
+            var opener = new FakeShellOpener();
             // The read-only input exists, as the sidecar's write created it: a launch refuses a
             // missing one (STUDIO-60), and this test is about the result folders.
             var tab = Build(probe, directories: new FakeDirectoryProbe(team, Path.Combine(team, "input")), shellOpener: opener,
@@ -2143,7 +2143,7 @@ public sealed class LaunchScreenFacetsTests
         {
             TeamCatalog.SaveMetadata(team, new StudioTeamMetadata { Name = "CRM", Mounts = [$"{b}|/srv/b:/output:rw"] });
             var probe = new FakeTargetProbe().WithDirectory(team).WithDirectory(Path.Combine(team, "agents"));
-            var opener = new RecordingShellOpener();
+            var opener = new FakeShellOpener();
             var tab = Build(probe, directories: new FakeDirectoryProbe(team), shellOpener: opener,
                 declaredMounts: [$"{a}|/srv/a:/output:rw", $"{b}|/srv/b:/output:rw"]);
             tab.Target.Select(team);
@@ -2171,7 +2171,7 @@ public sealed class LaunchScreenFacetsTests
             TargetProbe = new FakeTargetProbe().WithFile("/crews/team.yaml"),
             Directories = new FakeDirectoryProbe(),
             SettingsStore = new FakeAppSettingsStore(),
-            ShellOpener = new RecordingShellOpener(),
+            ShellOpener = new FakeShellOpener(),
         });
         tab.Target.Select("/crews/team.yaml");
         bool? running = null, shows = null, hasResult = null;
@@ -2201,7 +2201,7 @@ public sealed class LaunchScreenFacetsTests
             TargetProbe = new FakeTargetProbe().WithFile("/crews/team.yaml"),
             Directories = directories,
             SettingsStore = new FakeAppSettingsStore(),
-            ShellOpener = new RecordingShellOpener(),
+            ShellOpener = new FakeShellOpener(),
         });
         tab.Target.Select("/crews/team.yaml");
         tab.Options.LlmLogEnabled = true;
@@ -2245,7 +2245,7 @@ public sealed class LaunchScreenFacetsTests
             TargetProbe = new FakeTargetProbe().WithFile("/crews/team.yaml"),
             Directories = directories,
             SettingsStore = new FakeAppSettingsStore(),
-            ShellOpener = new RecordingShellOpener(),
+            ShellOpener = new FakeShellOpener(),
         });
         tab.Target.Select("/crews/team.yaml");
         tab.Options.LlmLogEnabled = true;
@@ -2292,7 +2292,7 @@ public sealed class LaunchScreenFacetsTests
     [Trait("BR", "UC-04")]
     public void ShouldOpenTheTeamsLogFolder_WhenTheButtonIsClicked()
     {
-        var opener = new RecordingShellOpener();
+        var opener = new FakeShellOpener();
         var tab = Build(
             new FakeTargetProbe().WithFile("/crews/team.yaml"),
             shellOpener: opener,
@@ -2311,7 +2311,7 @@ public sealed class LaunchScreenFacetsTests
     [Trait("BR", "UC-04")]
     public void ShouldDisableTheButtonWithItsReason_WhenTheLogFolderDoesNotExist()
     {
-        var opener = new RecordingShellOpener();
+        var opener = new FakeShellOpener();
         var tab = Build(new FakeTargetProbe().WithFile("/crews/team.yaml"), shellOpener: opener);
         tab.Target.Select("/crews/team.yaml");
         tab.Options.LlmLogEnabled = true;
@@ -2328,7 +2328,7 @@ public sealed class LaunchScreenFacetsTests
     public void ShouldResolveTheLogFolderAgainstTheInheritedDirectory_WhenTheTargetHasNone()
     {
         var inherited = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "llm-logs"));
-        var opener = new RecordingShellOpener();
+        var opener = new FakeShellOpener();
         var tab = Build(
             new FakeTargetProbe().WithFile("team.yaml"),
             shellOpener: opener,
@@ -2350,7 +2350,7 @@ public sealed class LaunchScreenFacetsTests
     {
         var tab = Build(
             new FakeTargetProbe().WithFile("/crews/team.yaml"),
-            shellOpener: new RecordingShellOpener(),
+            shellOpener: new FakeShellOpener(),
             directories: new FakeDirectoryProbe(DefaultLogFolder));
         tab.Target.Select("/crews/team.yaml");
         tab.Options.LlmLogEnabled = false;
@@ -2402,7 +2402,7 @@ public sealed class LaunchHistoryCardTests
             .Starting("t.yaml", ["run", "t.yaml", "--mount", "/srv/docs:/workspace:ro", "/srv/out:/output:rw"])
             .WithResult(ProcessRunResult.FromExitCode(3, TimeSpan.FromSeconds(4)));
 
-        var opener = new RecordingShellOpener();
+        var opener = new FakeShellOpener();
         var card = new LaunchHistoryEntryViewModel(entry, shellOpener: opener);
 
         Assert.Contains("3", card.OutcomeSentence, StringComparison.Ordinal);
@@ -2424,7 +2424,7 @@ public sealed class LaunchHistoryCardTests
             .Starting("t", ["run", "t", "--mount", "/teams/t/rapports:/rapports:rw", "/srv/docs:/workspace:ro", "--mount-id", id.ToString()])
             .WithResult(ProcessRunResult.FromExitCode(0, TimeSpan.FromSeconds(4)));
 
-        var opener = new RecordingShellOpener();
+        var opener = new FakeShellOpener();
         var card = new LaunchHistoryEntryViewModel(
             entry, shellOpener: opener, declaredMounts: () => [$"{id}|/srv/out:/output:rw", "/srv/docs:/workspace:ro"]);
 
@@ -2441,7 +2441,7 @@ public sealed class LaunchHistoryCardTests
     public void An_entry_without_a_writable_mount_offers_no_result_button()
     {
         var entry = LaunchHistoryEntry.Starting("t.yaml", ["run", "t.yaml"]);
-        var card = new LaunchHistoryEntryViewModel(entry, shellOpener: new RecordingShellOpener());
+        var card = new LaunchHistoryEntryViewModel(entry, shellOpener: new FakeShellOpener());
 
         Assert.False(card.HasResultFolder);
     }

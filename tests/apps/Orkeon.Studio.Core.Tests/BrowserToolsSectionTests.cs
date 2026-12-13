@@ -174,6 +174,17 @@ public sealed class BrowserValidationTests
     }
 
     [Fact]
+    public void A_headless_switch_that_reads_as_no_boolean_says_nothing_under_obscura_which_has_no_window()
+    {
+        var obscura = Validate("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "Obscura", "Headless": "yes" } } } }""");
+        var firefox = Validate("""{ "Orkeon": { "Tools": { "Browser": { "Engine": "firefox", "Headless": "yes" } } } }""");
+
+        Assert.DoesNotContain(obscura, m => m.Path == "Orkeon:Tools:Browser:Headless");
+        var message = Assert.Single(firefox, m => m.Path == "Orkeon:Tools:Browser:Headless");
+        Assert.Equal(ValidationCodes.InvalidFieldType, message.Code);
+    }
+
+    [Fact]
     public void The_engine_of_a_lone_former_section_is_not_judged_since_the_run_never_reads_it()
     {
         var messages = Validate("""{ "Orkeon": { "Tools": { "Firefox": { "Engine": "opera", "Headless": true } } } }""");

@@ -293,7 +293,7 @@ public sealed class DriveCliClientTests
     public async Task A_google_sign_in_shows_its_address_takes_the_pasted_one_and_says_why_one_is_rejected()
     {
         const string NoCode = "The pasted address carries no authorization code: it may be cut short.";
-        var launcher = new ConversingProcessLauncher
+        var launcher = new FakeConversingProcessLauncher
         {
             Reply = line => line == Redirect ? [CompletedLine(3, "perso")] : [RejectedLine(2, NoCode)],
         };

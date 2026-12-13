@@ -507,8 +507,10 @@ public sealed class AppSettingsValidator
         }
 
         // The run reads Headless leniently: a value that is no boolean is ignored, and the window shown.
+        // Obscura has no window and ignores Headless whatever it holds: nothing to say there.
         var headlessPath = browser.HeadlessPath;
-        if (document.GetNode(headlessPath) is not null && document.GetBoolean(headlessPath) is null)
+        if (!BrowserToolsSection.IsHeadlessOnly(browser.EffectiveEngine)
+            && document.GetNode(headlessPath) is not null && document.GetBoolean(headlessPath) is null)
         {
             messages.Add(ValidationMessage.Warning(
                 ValidationCodes.InvalidFieldType,

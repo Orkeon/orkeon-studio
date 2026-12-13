@@ -374,7 +374,7 @@ public sealed class HttpLlmEndpointProbeTests
     public async Task A_slow_catalogue_still_passes_within_the_thirty_second_deadline()
     {
         // The Z.AI report: a first /models that pays DNS and TLS took more than 5 s.
-        var time = new ManualTimeProvider();
+        var time = new FakeTimeProvider();
         using var handler = new StubHttpMessageHandler
         {
             Body = """{ "data": [ { "id": "glm-5.2" } ] }""",
@@ -394,7 +394,7 @@ public sealed class HttpLlmEndpointProbeTests
     [Fact]
     public async Task A_timeout_names_the_step_the_url_and_the_time_waited()
     {
-        var time = new ManualTimeProvider();
+        var time = new FakeTimeProvider();
         using var handler = new StubHttpMessageHandler
         {
             OnSend = async (_, token) =>

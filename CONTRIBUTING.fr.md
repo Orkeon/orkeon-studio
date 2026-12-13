@@ -14,12 +14,12 @@ Les deux passent par une issue GitHub. Donnez un titre clair, les étapes exacte
 
 1. Créez votre branche depuis `main` : `feature/<slug>`, `fix/<slug>` ou `chore/<slug>`. Rien n'est commité directement sur `main`.
 2. Ajoutez des tests pour le code que vous ajoutez, et gardez la suite au vert.
-3. Mettez la documentation à jour, en anglais et dans son miroir français sous `docs/fr/`.
+3. Mettez la documentation à jour, en anglais et dans son miroir français : `docs/fr/` pour une page de `docs/`, le fichier voisin `<nom>.fr.md` pour une page racine.
 4. À votre première pull request, acceptez le [contrat de licence des contributeurs](CLA.fr.md).
 
 ## Environnement de développement
 
-Prérequis : le SDK .NET fixé dans `global.json`, Python 3, et la CLI `orkeon` pour lancer les applications (voir le [README](README.fr.md)).
+Prérequis : le SDK .NET fixé dans `global.json`, Python 3, PowerShell 7 pour les scripts `.ps1`, et la CLI `orkeon` pour lancer les applications (voir le [README](README.fr.md)).
 
 ```bash
 dotnet restore Orkeon.Studio.sln     # une fois, puis seulement quand une référence de paquet change
@@ -61,12 +61,12 @@ Les paquets viennent de nuget.org. Pour construire contre un Orkeon non tagué, 
 * xUnit et ses assertions natives seulement : pas de framework de mocks (Moq, NSubstitute, FakeItEasy) ni de bibliothèque d'assertions fluentes (FluentAssertions, Shouldly, Verify).
 * Les doublures de test sont des classes écrites à la main, nommées d'après l'interface qu'elles remplacent, préfixées `Mock`, `Fake` ou `Stub`, dans un dossier `Doubles/` (ou `Fakes/`) du projet de tests qui les utilise, avec des champs simples pour configurer les réponses et inspecter les appels.
 * Les tests tiennent quand plusieurs passes tournent en même temps : un délai que le test ne doit pas atteindre est un garde-fou (`Polling.DefaultTimeout`), et aucun test unitaire ne borne une durée.
-* Un test qui demande Docker, un service réseau ou plusieurs minutes porte `[Trait("Category", "Integration")]` ou `[Trait("Category", "Slow")]`.
+* Un test qui lance un vrai shell (`/bin/sh`), ou qui demande Docker, un service réseau ou plusieurs minutes, porte `[Trait("Category", "Integration")]` (ou `"Slow"` pour un test long) ; la CI exclut les deux.
 
 ## Scripts et commits
 
 * Un script `.sh`, ou tout script à shebang fait pour être lancé directement, est commité exécutable (mode `100755`) : `git update-index --chmod=+x <chemin>`. Le contrôle `file-modes.yml` lit le mode dans l'index git.
-* Les messages de commit sont en anglais et suivent la forme `type(portée): résumé` (`feat`, `fix`, `docs`, `test`, `chore`).
+* Les messages de commit sont en anglais et suivent la forme `type(portée): résumé` (`feat`, `fix`, `docs`, `test`, `ci`, `chore`).
 
 ## Licence
 

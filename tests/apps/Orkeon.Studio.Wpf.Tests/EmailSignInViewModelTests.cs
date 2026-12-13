@@ -86,8 +86,8 @@ public sealed class EmailSignInViewModelTests
         public EmailSectionViewModel Section { get; set; } = null!;
         public ScriptedOrkeonCli Cli { get; init; } = null!;
         public StubTimeProvider Clock { get; } = new();
-        public ManualUiTicker Ticker { get; } = new();
-        public RecordingBrowserOpener Browser { get; } = new();
+        public FakeUiTicker Ticker { get; } = new();
+        public FakeBrowserOpener Browser { get; } = new();
         public InMemoryClipboardService Clipboard { get; } = new();
 
         /// <summary>Plays the document's unsaved edits.</summary>
@@ -398,7 +398,7 @@ public sealed class EmailSignInViewModelTests
     public async Task A_failure_that_lands_after_the_last_beat_of_an_expired_code_leaves_the_panel_on_expired()
     {
         // The interface thread is behind the child: the verb's last word waits in the queue while the beat runs.
-        var dispatcher = new QueuedUiDispatcher();
+        var dispatcher = new FakeUiDispatcher();
         var fixture = Build(DeviceCli(), dispatcher: dispatcher);
         var signIn = fixture.SignIn("hotmail");
         dispatcher.Drain();
@@ -544,7 +544,7 @@ public sealed class EmailSignInViewModelTests
     public void A_rejected_address_comes_back_in_the_field_it_had_left_and_the_notice_leaves_with_the_next_one_sent()
     {
         // The interface thread is behind the child: what the verb says lands when the queue is drained.
-        var dispatcher = new QueuedUiDispatcher();
+        var dispatcher = new FakeUiDispatcher();
         var fixture = Build(JudgingBrowserCli(), dispatcher: dispatcher);
         var signIn = fixture.SignIn("perso");
         dispatcher.Drain();
@@ -582,7 +582,7 @@ public sealed class EmailSignInViewModelTests
     [Fact]
     public void A_rejection_does_not_write_over_what_was_typed_since()
     {
-        var dispatcher = new QueuedUiDispatcher();
+        var dispatcher = new FakeUiDispatcher();
         var fixture = Build(JudgingBrowserCli(), dispatcher: dispatcher);
         var signIn = fixture.SignIn("perso");
         dispatcher.Drain();
@@ -617,7 +617,7 @@ public sealed class EmailSignInViewModelTests
     public void An_address_the_verb_no_longer_reads_stays_in_the_field_and_the_panel_says_it_was_not_sent()
     {
         // The interface thread is behind the child: what the verb says lands when the queue is drained.
-        var dispatcher = new QueuedUiDispatcher();
+        var dispatcher = new FakeUiDispatcher();
         var fixture = Build(BrowserCli(), dispatcher: dispatcher);
         var signIn = fixture.SignIn("perso");
         dispatcher.Drain();

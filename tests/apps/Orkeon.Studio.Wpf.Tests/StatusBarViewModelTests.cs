@@ -424,7 +424,7 @@ public sealed class StatusBarViewModelTests
     public async Task The_elapsed_time_moves_on_the_beat_without_an_event()
     {
         var clock = new StubTimeProvider { Now = new DateTimeOffset(2026, 9, 24, 10, 30, 0, TimeSpan.Zero) };
-        var ticker = new ManualUiTicker();
+        var ticker = new FakeUiTicker();
         var (launch, process) = Launcher(clock);
         var bar = new StatusBarViewModel(new StatusBarSources { Launch = launch, Mode = Expert(), Ticker = ticker });
         var raised = new List<string?>();
@@ -758,7 +758,7 @@ public sealed class StatusBarViewModelTests
         // The meter speaks on the thread that counted the line - a process reader, a pool thread -
         // and the end of an activity rebuilds the balance entries, a bound collection.
         var meter = new StudioTokenMeter();
-        var ui = new QueuedUiDispatcher();
+        var ui = new FakeUiDispatcher();
         var bar = new StatusBarViewModel(new StatusBarSources
         {
             Atelier = new ComposeProgressViewModel(),

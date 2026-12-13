@@ -66,7 +66,7 @@ public sealed partial class EmailSectionViewModelTests
 
     /// <summary>The whole settings screen over a scripted CLI and an in-memory settings file.</summary>
     private static (SettingsScreenViewModel Screen, ConfigTabViewModel Config, FakeEmailCli Cli) BuildScreen(
-        string mode, string json = Two, FakeEmailCli? cli = null, ManualUiDelay? delay = null)
+        string mode, string json = Two, FakeEmailCli? cli = null, FakeUiDelay? delay = null)
     {
         cli ??= new FakeEmailCli { AccountsOutput = PersoReadyWorkNot };
         var config = new ConfigTabViewModel(
@@ -760,7 +760,7 @@ public sealed partial class EmailSectionViewModelTests
     [Fact]
     public void In_novice_mode_a_burst_of_keystrokes_reads_the_states_once_when_the_typing_pauses()
     {
-        var delay = new ManualUiDelay();
+        var delay = new FakeUiDelay();
         var (screen, config, cli) = BuildScreen(UiModeViewModel.Novice, delay: delay);
 
         // Arriving on the tab reads at once: nothing waits for a pause.
@@ -789,7 +789,7 @@ public sealed partial class EmailSectionViewModelTests
     [Fact]
     public void Coming_back_on_the_screen_reads_the_states_at_once_and_drops_the_reading_that_waited()
     {
-        var delay = new ManualUiDelay();
+        var delay = new FakeUiDelay();
         var (screen, config, cli) = BuildScreen(UiModeViewModel.Novice, delay: delay);
         screen.ShowMailsCommand.Execute(null);
         Row(config.Email, "perso").DisplayName = "Me";
@@ -807,7 +807,7 @@ public sealed partial class EmailSectionViewModelTests
     [Fact]
     public void Leaving_the_mails_tab_drops_the_reading_that_waited_for_the_typing_to_pause()
     {
-        var delay = new ManualUiDelay();
+        var delay = new FakeUiDelay();
         var (screen, config, cli) = BuildScreen(UiModeViewModel.Novice, delay: delay);
         screen.ShowMailsCommand.Execute(null);
         Row(config.Email, "perso").DisplayName = "Me";
@@ -825,7 +825,7 @@ public sealed partial class EmailSectionViewModelTests
     public async Task In_novice_mode_a_first_password_kept_names_its_variable_saves_and_reads_the_states_once()
     {
         // The value kept, the name it writes into the file and the save that follows are one gesture.
-        var delay = new ManualUiDelay();
+        var delay = new FakeUiDelay();
         var (screen, config, cli) = BuildScreen(UiModeViewModel.Novice, Unnamed, delay: delay);
         screen.ShowMailsCommand.Execute(null);
         var perso = Row(config.Email, "perso");
