@@ -4,7 +4,7 @@
 
 Orkeon Studio est la famille de frontaux graphiques et terminal au-dessus de la CLI `orkeon`. Le framework, sa CLI et leur documentation vivent dans le [dépôt Orkeon](https://github.com/Orkeon/orkeon/blob/main/docs/fr/INDEX.md).
 
-Ces pages sont aussi publiées sur https://orkeon.github.io/orkeon-studio/ (`.github/workflows/docs.yml`, à chaque push sur `main`).
+Ces pages sont aussi publiées sur https://orkeon.github.io/orkeon-studio/ (`.github/workflows/docs.yml`, sur un push sur `main` qui modifie `docs/`, une page Markdown racine ou le workflow, ou à la main ; une pull request construit le site sans le publier).
 
 | Page | Contenu |
 |---|---|

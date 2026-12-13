@@ -14,12 +14,12 @@ Both are GitHub issues. Give a clear title, the exact steps, what you observed a
 
 1. Create your branch from `main`: `feature/<slug>`, `fix/<slug>` or `chore/<slug>`. Nothing is committed to `main` directly.
 2. Add tests for the code you add, and keep the suite green.
-3. Update the documentation, in English and in its French mirror under `docs/fr/`.
+3. Update the documentation, in English and in its French mirror: `docs/fr/` for a page under `docs/`, the `<name>.fr.md` sibling for a root page.
 4. On your first pull request, accept the [Contributor License Agreement](CLA.md).
 
 ## Development setup
 
-Prerequisites: the .NET SDK pinned in `global.json`, Python 3, and the `orkeon` CLI to run the applications (see the [README](README.md)).
+Prerequisites: the .NET SDK pinned in `global.json`, Python 3, PowerShell 7 for the `.ps1` scripts, and the `orkeon` CLI to run the applications (see the [README](README.md)).
 
 ```bash
 dotnet restore Orkeon.Studio.sln     # once, and again only when a package reference changes
@@ -61,12 +61,12 @@ The packages come from nuget.org. To build against an untagged Orkeon, a branch 
 * xUnit and its native assertions only: no mocking framework (Moq, NSubstitute, FakeItEasy) and no fluent assertion library (FluentAssertions, Shouldly, Verify).
 * Test doubles are hand-written classes named after the interface they replace, prefixed `Mock`, `Fake` or `Stub`, in a `Doubles/` (or `Fakes/`) folder of the consuming test project, exposing plain fields to configure answers and inspect calls.
 * Tests hold when several passes run at once: a delay the test must not reach is a hang guard (`Polling.DefaultTimeout`), and no unit test bounds a duration.
-* A test needing Docker, a network service or minutes of runtime carries `[Trait("Category", "Integration")]` or `[Trait("Category", "Slow")]`.
+* A test that runs a real shell (`/bin/sh`), or needs Docker, a network service or minutes of runtime, carries `[Trait("Category", "Integration")]` (or `"Slow"` for a long one); CI excludes both.
 
 ## Scripts and commits
 
 * A `.sh` script, or any script with a shebang meant to be run directly, is committed executable (mode `100755`): `git update-index --chmod=+x <path>`. The `file-modes.yml` gate reads the mode from the git index.
-* Commit messages are in English and follow the `type(scope): summary` shape (`feat`, `fix`, `docs`, `test`, `chore`).
+* Commit messages are in English and follow the `type(scope): summary` shape (`feat`, `fix`, `docs`, `test`, `ci`, `chore`).
 
 ## License
 
