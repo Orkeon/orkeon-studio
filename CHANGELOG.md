@@ -4,7 +4,9 @@ All notable changes to Orkeon Studio are recorded here. Breaking changes come fi
 
 ## Unreleased
 
-Built against Orkeon `main` at `7e22d6fb2` (untagged), from packs of that commit in `dev-feed/`.
+## [1.6.0] - 2026-12-21
+
+This release takes the number of the Orkeon release it is built on. Built on Orkeon [`1.6.0`](https://github.com/Orkeon/orkeon/releases/tag/v1.6.0): `OrkeonVersion` moves from `1.5.0` to `1.6.0`, CI clones the tag `v1.6.0` for the drift tests, and the temporary `dev-feed/` of untagged packs is gone. That release carries the forge and the use-case gallery as the `Orkeon.Forge` library, the forge's refusals on its event stream, the host API's crew listing, host-wide event stream, resume and CORS, the experimental Obscura browser engine and the `Microsoft.Bcl.Cryptography` pin; its own breaking changes are listed in [its changelog](https://github.com/Orkeon/orkeon/blob/main/CHANGELOG.md).
 
 ### Changed
 
@@ -14,7 +16,7 @@ Built against Orkeon `main` at `7e22d6fb2` (untagged), from packs of that commit
 
 ### Added
 
-- **Obscura in the Browser tab** (Orkeon [#549](https://github.com/Orkeon/orkeon/issues/549)): the engine picker offers `obscura`, Orkeon's experimental headless engine, which you install yourself (0.2.9 or later). Orkeon verifies it under Linux only. Obscura has no window and the run ignores `Headless` under it: in Settings the headless switch reads as on and cannot be changed. It runs on a fresh profile only: a profile the file names is a warning (`STUDIO-BROWSER-PROFILE`), as under Safari, and Settings greys the profile box out. A new switch writes `AllowPrivateNetwork`, which lets Obscura load loopback, private and link-local addresses; it is off by default, and a value that reads as no boolean is a warning. The host's URL policy (`Security:Url`), which Studio does not edit, still refuses such an address as a page to open. Settings shows the switch under Obscura, or while the file still turns it on; the Terminal.Gui Config app always shows it. Orkeon's host API additions of the same commit ([#544](https://github.com/Orkeon/orkeon/issues/544)–[#547](https://github.com/Orkeon/orkeon/issues/547), [#551](https://github.com/Orkeon/orkeon/issues/551)) change nothing Studio writes or reads.
+- **Obscura in the Browser tab** (Orkeon [#549](https://github.com/Orkeon/orkeon/issues/549)): the engine picker offers `obscura`, Orkeon's experimental headless engine, which you install yourself (0.2.9 or later). Orkeon verifies it under Linux only. Obscura has no window and the run ignores `Headless` under it: in Settings the headless switch reads as on and cannot be changed. It runs on a fresh profile only: a profile the file names is a warning (`STUDIO-BROWSER-PROFILE`), as under Safari, and Settings greys the profile box out. A new switch writes `AllowPrivateNetwork`, which lets Obscura load loopback, private and link-local addresses; it is off by default, and a value that reads as no boolean is a warning. The host's URL policy (`Security:Url`), which Studio does not edit, still refuses such an address as a page to open. Settings shows the switch under Obscura, or while the file still turns it on; the Terminal.Gui Config app always shows it. Orkeon's host API additions of the same release ([#544](https://github.com/Orkeon/orkeon/issues/544)–[#547](https://github.com/Orkeon/orkeon/issues/547), [#551](https://github.com/Orkeon/orkeon/issues/551)) change nothing Studio writes or reads.
 
 ### Security
 
